@@ -20,7 +20,7 @@ export function BarChart({ title, bars, unit, format = (v) => String(v), tickSte
   return (
     <figure className="chart" aria-labelledby={`${id}-t`}>
       <figcaption className="chart__head">
-        <h3 className="h4" id={`${id}-t`}>{title}</h3>
+        <h2 className="h4" id={`${id}-t`}>{title}</h2>
         <button className="btn btn--ghost chart__toggle" aria-pressed={table} onClick={() => setTable((t) => !t)}>{table ? "Show chart" : "Show table"}</button>
       </figcaption>
       {table ? (

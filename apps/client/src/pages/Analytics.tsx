@@ -61,7 +61,7 @@ export function AnalyticsPage({ onOpen }: { onOpen: (id: string) => void }) {
       <header className="page-head">
         <h1 className="page-title">Analytics</h1>
         <div className="seg" role="radiogroup" aria-label="Time range">
-          {RANGES.map((r) => <button key={r} role="radio" aria-checked={days === r} aria-pressed={days === r} onClick={() => setDays(r)}>Last {r} days</button>)}
+          {RANGES.map((r) => <button key={r} role="radio" aria-checked={days === r} onClick={() => setDays(r)}>Last {r} days</button>)}
         </div>
         <p className="muted">Everything here is worked out on this device from your own tasks and focus sessions.</p>
       </header>

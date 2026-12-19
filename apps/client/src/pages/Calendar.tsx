@@ -321,7 +321,7 @@ function TimeGrid(props: {
           </div>
         ))}
       </div>
-      <div className="tg__scroll" ref={scroller}>
+      <div className="tg__scroll" ref={scroller} tabIndex={0} role="region" aria-label="Calendar times, scroll to see more hours">
         <div className="tg__body" style={{ height: 24 * HOUR_PX }}>
           <div className="tg__hours" aria-hidden>
             {Array.from({ length: 24 }, (_, h) => (

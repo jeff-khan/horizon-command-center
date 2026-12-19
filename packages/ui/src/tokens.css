@@ -22,9 +22,9 @@
 
   /* Light (default) */
   --bg: #EEE2D5; --surface: #F6EDE3; --surface-2: #E6D6C6; --overlay: rgba(246,237,227,.78);
-  --text: #2A1518; --text-muted: #7A5F58; --text-faint: #AE968C;
+  --text: #2A1518; --text-muted: #6E534C; --text-faint: #AE968C;
   --line: rgba(122,46,58,.28); --line-soft: rgba(181,67,42,.16);
-  --accent: var(--rust); --accent-ink: #FFF6EE;
+  --accent: #A33A23; --accent-ink: #FFF6EE;
   --state-upcoming: var(--text); --state-starting: var(--rust); --state-progress: #A86A1F;
   --state-overdue: var(--burgundy); --state-done: var(--text-faint);
   --shadow: 0 1px 0 rgba(255,255,255,.6) inset, 0 24px 48px -32px rgba(74,26,34,.35);
@@ -33,7 +33,7 @@
 }
 [data-theme="dark"] {
   --bg: #170D0E; --surface: #221416; --surface-2: #2E1B1D; --overlay: rgba(34,20,22,.78);
-  --text: #F3E6D8; --text-muted: #BFA597; --text-faint: #7E655C;
+  --text: #F3E6D8; --text-muted: #BFA597; --text-faint: #9A8076;
   --line: rgba(233,200,138,.30); --line-soft: rgba(217,113,74,.18);
   --accent: var(--terracotta); --accent-ink: #1A0D0E;
   --state-upcoming: var(--text); --state-starting: var(--amber); --state-progress: var(--gold);

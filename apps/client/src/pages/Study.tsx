@@ -239,7 +239,7 @@ function StatsTab() {
       </dl>
       <div className="row-btns" style={{ marginBottom: 12 }}>
         <div className="seg" role="radiogroup" aria-label="Range">
-          {([7, 30] as const).map((r) => <button key={r} role="radio" aria-checked={range === r} aria-pressed={range === r} onClick={() => setRange(r)}>Last {r} days</button>)}
+          {([7, 30] as const).map((r) => <button key={r} role="radio" aria-checked={range === r} onClick={() => setRange(r)}>Last {r} days</button>)}
         </div>
       </div>
       <div className="charts">
@@ -396,8 +396,8 @@ function GroupsTab() {
       {data && data.groups.length === 0 && <p className="muted">You're not in any group yet.</p>}
       {data && data.groups.length > 0 && (
         <div className="seg" role="radiogroup" aria-label="Rank by" style={{ marginBottom: 12 }}>
-          <button role="radio" aria-checked={by === "today"} aria-pressed={by === "today"} onClick={() => setBy("today")}>Today</button>
-          <button role="radio" aria-checked={by === "week"} aria-pressed={by === "week"} onClick={() => setBy("week")}>This week</button>
+          <button role="radio" aria-checked={by === "today"} onClick={() => setBy("today")}>Today</button>
+          <button role="radio" aria-checked={by === "week"} onClick={() => setBy("week")}>This week</button>
         </div>
       )}
       {data?.groups.map((g) => {

@@ -137,7 +137,7 @@ function HabitForm({ habit, onClose, onDelete }: { habit: Habit | null; onClose:
         <legend>How often</legend>
         <div className="seg" role="radiogroup">
           {(["daily", "days", "weekly"] as const).map((k) => (
-            <button type="button" key={k} role="radio" aria-checked={kind === k} aria-pressed={kind === k} onClick={() => setKind(k)}>
+            <button type="button" key={k} role="radio" aria-checked={kind === k} onClick={() => setKind(k)}>
               {k === "daily" ? "Every day" : k === "days" ? "Certain days" : "Times a week"}
             </button>
           ))}
