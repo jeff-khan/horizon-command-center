@@ -177,7 +177,7 @@ export function SettingsPage() {
 
       <section className="card settings">
         <h2 className="h3">Your data</h2>
-        <p className="muted small">Everything is stored on this device first. Cloud sync between your phone and PC arrives in Phase 8; {pending} change{pending === 1 ? " is" : "s are"} queued for it.</p>
+        <p className="muted small">Everything is stored on this device first. To keep your phone and PC in step, set up sync on the <a href="#devices">Devices</a> page{pending ? ` (${pending} change${pending === 1 ? "" : "s"} waiting to upload)` : ""}.</p>
         <button className="btn" onClick={() => void doExport().then(() => toast("Export ready."))}><Icon name="download" size={16} /> Export all data (JSON)</button>
         {exported && (
           <>

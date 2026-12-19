@@ -10,3 +10,4 @@ url="${PGURL:-postgres:///postgres}"; url="${url%/*}/$db"
 psql "$url" -q -v ON_ERROR_STOP=1 -f "$here/local_auth_stub.sql"
 for f in "$here"/../migrations/*.sql; do psql "$url" -q -v ON_ERROR_STOP=1 -f "$f"; done
 psql "$url" -q -v ON_ERROR_STOP=1 -f "$here/rls_test.sql"
+(cd "$here" && psql "$url" -q -v ON_ERROR_STOP=1 -f sync_schema_test.sql)

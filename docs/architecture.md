@@ -77,6 +77,17 @@ Countdowns re-render every second from the shared clock. Lists (overdue, active,
 
 - `packages/core/src/habits.ts`: habit schedules (every day, certain weekdays, N times a week), `habitStats` (current and best streak, last 7 days, 30-day rate counted from the first check-in, encouraging message), and `goalProgress` (milestones, linked tasks, days left). Today never breaks a streak: it only counts once it's done.
 - `packages/core/src/analytics.ts`: per-day completions and focus minutes, time by category, estimate accuracy (needs 3 finished tasks with an estimate and tracked time per category), period summary, and `dailyBriefing` (screen lines plus one paragraph to read aloud).
-- Storage (Dexie v5): `habits`, `habitLogs` (one row per habit per day, unique by `[habitId+onDate]` in practice), `goals` (milestones inline). All go through the same outbox as everything else, so Phase 8 sync covers them.
+- Storage (Dexie v5): `habits`, `habitLogs` (one row per habit per day, one per day; two devices ticking the same day offline are merged by sync), `goals` (milestones inline). All go through the same outbox as everything else, so Phase 8 sync covers them.
 - Backups: `exportJson` (format `horizon-export`, version 3, all synced tables), `exportTasksCsv` (formula-like cells are prefixed with `'` so spreadsheets don't run them), `previewRestore` and `restore`. Restore is a merge: it adds missing rows and replaces a row only when the backup copy has a newer `updatedAt`. It never deletes, and restored rows are queued for sync.
 - Charts are plain HTML/CSS (no chart library): one series per chart, one hue, values on the highest and latest bars, a tooltip on hover or keyboard focus, and a table view.
+
+## Sync (Phase 8)
+
+- `packages/data/src/sync/mapping.ts`: one generic mapping between local rows (camelCase, ms) and cloud rows (snake_case, timestamptz). `client_updated_at` carries the device's edit time; the server's `updated_at` and `version` are set by the database trigger.
+- `packages/data/src/sync/engine.ts`: `SyncEngine.sync()` = pull then push.
+  - Pull pages each table by `(updated_at, id)` from a per-table cursor (re-reading the last 60 s, since a slow transaction can commit late). A row this device has already seen at that version is skipped.
+  - Push sends the outbox, parents first. An update is conditional on the server version this device last saw (`... where id = ? and version = ?`). On a mismatch the row is fetched and merged with `merge3` (base = the last server copy kept in `syncState`), then pushed again.
+  - Rows made on two devices while offline that mean the same thing (a habit ticked on the same day, a routine weekday, a category with the same name) are folded into one; references follow.
+  - Errors: offline or server trouble keeps the queue (retry with backoff 15 s → 5 min); a change the server refuses is set aside in `sync.failures` so the rest can sync.
+- `apps/client/src/lib/sync.ts`: the Supabase transport, sign-in, Realtime "something changed" pokes, and the loop (on start, two seconds after edits, every minute, on focus, on reconnect). The project URL and public key are entered on the Devices page (stored in localStorage) or set at build time; secret / service_role keys are refused.
+- Tests: `packages/data/test/sync.test.ts` (two devices and a fake server with the database's rules), `packages/data/test/schema-fixture.test.ts` + `supabase/tests/sync_schema_test.sql` (every row the app sends is accepted by the real schema), `apps/client/test/sync.integration.test.ts` (real Supabase client → PostgREST → PostgreSQL with RLS).

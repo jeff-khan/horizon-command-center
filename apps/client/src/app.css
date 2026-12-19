@@ -607,3 +607,17 @@ ul.sched .sched__row { grid-template-columns: 76px minmax(0, 1fr) minmax(0, auto
   .ms-add select { grid-column: 1 / -1; grid-row: 2; }
   .charts { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ---------- Phase 8: devices and sync ---------- */
+.sync-setup { display: grid; gap: 14px; max-width: 640px; }
+.steps { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.steps code, .sync-setup code { font-size: 13px; background: var(--surface-2); padding: 1px 6px; border-radius: 6px; }
+.form-grid { display: grid; gap: 14px; }
+.ok { color: var(--state-progress); font-size: 14px; }
+.devices .card { margin-bottom: 16px; }
+.sync-status p { margin: 4px 0; }
+.conflicts, .dev-list { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 14px; }
+.conflicts p { margin: 0 0 8px; }
+.dev-list li { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; }
+.dev-list p { margin: 2px 0 0; }
+.chip-s { margin-left: 8px; font-size: 12px; padding: 2px 8px; border-radius: var(--radius-pill); background: var(--surface-2); color: var(--text-muted); }

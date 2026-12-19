@@ -30,4 +30,4 @@ How reminders work on Android: the app hands the next 7 days of reminders (up to
 - Snooze and Done from the Android notification buttons.
 - Windows: does the spoken reminder play with the window closed?
 
-Phone and PC do not sync with each other yet; that is Phase 8.
+Phone and PC sync through your own free Supabase project; see [sync-setup.md](sync-setup.md).

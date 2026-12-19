@@ -11,7 +11,7 @@ It is built to answer, at any moment:
 5. How much free time do I have, and what fits in it?
 6. What should I do next?
 
-> **Status: early development (Phases 1–6 and 9 of 10 complete, Phase 7 apps built and awaiting device tests).** The sections below mark what is implemented and tested versus planned. Nothing is marked done until its underlying behaviour is tested — and device features (alarms, voice, phone↔PC sync) only after testing on real hardware.
+> **Status: early development (Phases 1–9 of 10 built; the Android/Windows apps and phone↔PC sync are awaiting tests on real devices).** The sections below mark what is implemented and tested versus planned. Nothing is marked done until its underlying behaviour is tested — and device features (alarms, voice, phone↔PC sync) only after testing on real hardware.
 
 ## Screenshots
 
@@ -55,7 +55,7 @@ It is built to answer, at any moment:
 | Android app (Capacitor): reminders scheduled as exact alarms that fire with the app closed and after reboot, Snooze/Done buttons on notifications | 🧪 Built by CI, needs testing on a real phone ([install guide](docs/install.md)) |
 | Windows app (Tauri): keeps running in the tray so reminders, voice and alarms work with the window closed; Ctrl+Alt+K quick add from anywhere; mini always-on-top countdown; start with Windows | 🧪 Built by CI, needs testing on a real PC ([install guide](docs/install.md)) |
 | Android home-screen widget | 🔜 Later phase |
-| Cross-device real-time sync with offline support | 🔜 Phase 8 |
+| Sync between phone and PC through your own free Supabase project: offline queue, field-by-field merge, deadline clashes shown to you, Realtime updates, device list ([setup](docs/sync-setup.md)) | ✅ Implemented + tested against a simulated server and real PostgREST/PostgreSQL; 🧪 needs testing between your real phone and PC |
 | Habits (every day, certain days, or N times a week) with streaks, best streak and 30-day rate; back-fill missed days; no guilt messages | ✅ Implemented + browser-tested |
 | Goals with milestones, target date and progress; a milestone linked to a task ticks itself when the task is done | ✅ Implemented + browser-tested |
 | Analytics (7/14/30 days): tasks done, on-time rate, focus time, active days, completions and focus per day (chart or table), time by category, planned vs actual, often-postponed tasks | ✅ Implemented + browser-tested |
@@ -98,7 +98,7 @@ horizon/
 ├─ packages/
 │  ├─ core/          Time, countdown, priority, scheduling, free-time engines
 │  ├─ ui/            Design tokens, shared clock hook, components
-│  └─ data/          Local IndexedDB store with sync outbox (sync engine: Phase 8)
+│  └─ data/          Local IndexedDB store, outbox and sync engine
 ├─ supabase/         SQL migrations, RLS policies and tests (Edge Functions: Phase 6+)
 └─ docs/             Architecture notes, platform limitations, screenshots
 ```
@@ -164,13 +164,13 @@ Copy `.env.example` to `.env.local` and fill in your own values. **Never commit 
 ## Roadmap
 
 1. ✅ Foundation and design system
-2. ✅ Task management and database (cloud sync itself lands in Phase 8)
+2. ✅ Task management and database
 3. ✅ Countdown and time management (timers, Pomodoro, Focus Mode)
 4. ✅ Priority, free-time manager and recommendations
 5. ✅ Calendar, weekly routine, scheduling and re-planning
 6. ✅ Notifications, alarms and voice (in-app; background delivery in Phase 7)
-7. Android and Windows applications
-8. Cross-device synchronization
+7. ✅ Android and Windows applications (built by CI; device testing pending)
+8. ✅ Cross-device synchronization (needs your free Supabase project: [setup](docs/sync-setup.md))
 9. ✅ Analytics, briefings, habits, goals, export and restore
 10. Testing, optimization and polish
 

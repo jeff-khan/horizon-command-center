@@ -14,6 +14,27 @@ export interface OutboxEntry {
   at: number;
 }
 
+/** What this device last saw of a row on the server: its version and contents (for 3-way merges). */
+export interface SyncStateRow {
+  /** `${table}:${id}` */
+  key: string;
+  serverVersion: number;
+  base: Record<string, unknown>;
+}
+
+/** A field two devices changed differently; the newer edit was kept and the user can switch. */
+export interface ConflictRow {
+  id: string;
+  at: number;
+  table: SyncTable;
+  rowId: string;
+  field: string;
+  title: string;
+  kept: unknown;
+  other: unknown;
+  resolved: boolean;
+}
+
 export interface MetaRow {
   key: string;
   value: unknown;
@@ -34,6 +55,8 @@ export class HorizonDB extends Dexie {
   goals!: Table<Goal, string>;
   outbox!: Table<OutboxEntry, number>;
   meta!: Table<MetaRow, string>;
+  syncState!: Table<SyncStateRow, string>;
+  conflicts!: Table<ConflictRow, string>;
 
   constructor(name = "horizon") {
     super(name);
@@ -60,6 +83,10 @@ export class HorizonDB extends Dexie {
       habits: "id, sort, deletedAt",
       habitLogs: "id, habitId, onDate, [habitId+onDate], deletedAt",
       goals: "id, deletedAt",
+    });
+    this.version(6).stores({
+      syncState: "key",
+      conflicts: "id, at, resolved",
     });
   }
 }

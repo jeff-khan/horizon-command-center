@@ -3,7 +3,6 @@ import { Orbit } from "@horizon/ui";
 const INFO: Record<string, { title: string; phase: number; what: string }> = {
   "free-time": { title: "Free time", phase: 4, what: "Finds gaps in your day and suggests tasks that actually fit them." },
   focus: { title: "Focus", phase: 3, what: "One task, a large countdown, stopwatch, Pomodoro and breaks, synced across devices." },
-  devices: { title: "Devices", phase: 8, what: "Your phone and PC, their sync status and per-device notification settings." },
 };
 
 export function PlaceholderPage({ route }: { route: string }) {

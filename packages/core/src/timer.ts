@@ -184,5 +184,6 @@ export function nextAlertAt(t: TimerRecord, now: number): number | null {
 export function creditedMinutes(t: TimerRecord, now: number): number {
   const v = timerView(t, now);
   const ms = t.kind === "pomodoro" ? (v.workMs ?? 0) : t.kind === "countdown" && t.plannedMs != null ? Math.min(v.elapsedMs, t.plannedMs) : v.elapsedMs;
-  return Math.round(ms / 60_000);
+  const min = Math.round(ms / 60_000);
+  return Number.isFinite(min) && min > 0 ? min : 0;
 }

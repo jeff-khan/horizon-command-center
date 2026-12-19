@@ -39,3 +39,29 @@ jobs:
         env:
           PGURL: postgres://postgres:postgres@localhost:5432/postgres
         run: bash supabase/tests/run.sh
+      - name: Sync through PostgREST (real Supabase client against the real schema)
+        env:
+          PGURL: postgres://postgres:postgres@localhost:5432/postgres
+        run: |
+          bash supabase/tests/postgrest_setup.sh
+          curl -sSL https://github.com/PostgREST/postgrest/releases/download/v12.2.3/postgrest-v12.2.3-linux-static-x64.tar.xz | tar xJ
+          cat > pgrst.conf <<'CONF'
+          db-uri = "postgres://authenticator:local-test-only@localhost:5432/hz_sync"
+          db-schemas = "public"
+          db-anon-role = "anon"
+          jwt-secret = "ci-only-secret-ci-only-secret-0123456789abc"
+          server-port = 3009
+          CONF
+          ./postgrest pgrst.conf > postgrest.log 2>&1 &
+          sleep 3
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Run the sync integration test
+        env:
+          HZ_PGRST_URL: http://127.0.0.1:3009
+          HZ_JWT_SECRET: ci-only-secret-ci-only-secret-0123456789abc
+        run: cd apps/client && npx vitest run test/sync.integration.test.ts

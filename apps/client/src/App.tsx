@@ -9,6 +9,8 @@ import { useLinkPublisher } from "./lib/link.js";
 import { usePrefs } from "./lib/prefs.js";
 import { useRoute } from "./lib/router.js";
 import { HabitsPage } from "./pages/Habits.js";
+import { DevicesPage } from "./pages/Devices.js";
+import { SyncHost } from "./components/SyncHost.js";
 import { AnalyticsPage } from "./pages/Analytics.js";
 import { StoreProvider } from "./lib/store.js";
 import { BrainDumpPage } from "./pages/BrainDump.js";
@@ -85,6 +87,7 @@ function Main() {
       case "routine": return <RoutinePage />;
       case "week": return <WeekPage onOpen={setEditing} />;
       case "habits": return <HabitsPage />;
+      case "devices": return <DevicesPage />;
       case "analytics": return <AnalyticsPage onOpen={setEditing} />;
       case "free-time": return <FreeTimePage onOpen={setEditing} />;
       case "settings": return <SettingsPage />;
@@ -104,6 +107,7 @@ function Main() {
       <Toaster />
       <ReminderHost />
       <NativeBridge />
+      <SyncHost />
     </>
   );
 }
