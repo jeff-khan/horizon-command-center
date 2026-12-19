@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Horizon</string>
+    <string name="title_activity_main">Horizon</string>
+    <string name="package_name">io.github.jeffkhan.horizon</string>
+    <string name="custom_url_scheme">io.github.jeffkhan.horizon</string>
+</resources>

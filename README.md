@@ -11,7 +11,7 @@ It is built to answer, at any moment:
 5. How much free time do I have, and what fits in it?
 6. What should I do next?
 
-> **Status: early development (Phases 1–6 of 10 complete).** The sections below mark what is implemented and tested versus planned. Nothing is marked done until its underlying behaviour is tested — and device features (alarms, voice, phone↔PC sync) only after testing on real hardware.
+> **Status: early development (Phases 1–6 of 10 complete, Phase 7 apps built and awaiting device tests).** The sections below mark what is implemented and tested versus planned. Nothing is marked done until its underlying behaviour is tested — and device features (alarms, voice, phone↔PC sync) only after testing on real hardware.
 
 ## Screenshots
 
@@ -52,8 +52,9 @@ It is built to answer, at any moment:
 | Re-planning with approval: Plan my day, carry forward missed tasks, emergency reset for overloaded days, postponement advice. Only planned start times change; deadlines never do, and every change can be undone | ✅ Implemented + tested |
 | Week plan (next 7 days: free, busy, work due, overload warnings) and weekly review (on time vs late, focus time, estimate accuracy) | ✅ Implemented + browser-tested |
 | Reminders in the app: system notifications, spoken announcements, full-screen alarm with snooze / start / done, repeat-until-answered with escalation, quiet hours, default reminders, routine announcements, missed-while-closed log, one delivery across tabs | ✅ Implemented + browser-tested (fires only while the app is open in a browser) |
-| Reminders and alarms with the app closed (Android exact alarms, Windows tray scheduler) | 🔜 Phase 7, needs testing on your phone and PC |
-| Android app (Capacitor) + widgets; Windows app (Tauri) + tray, mini-widget | 🔜 Phase 7 |
+| Android app (Capacitor): reminders scheduled as exact alarms that fire with the app closed and after reboot, Snooze/Done buttons on notifications | 🧪 Built by CI, needs testing on a real phone ([install guide](docs/install.md)) |
+| Windows app (Tauri): keeps running in the tray so reminders, voice and alarms work with the window closed; Ctrl+Alt+K quick add from anywhere; mini always-on-top countdown; start with Windows | 🧪 Built by CI, needs testing on a real PC ([install guide](docs/install.md)) |
+| Android home-screen widget | 🔜 Later phase |
 | Cross-device real-time sync with offline support | 🔜 Phase 8 |
 | Analytics, briefings, habits, goals, CSV export, restore, optional AI assistant | 🔜 Phase 9 |
 
@@ -87,8 +88,8 @@ Press **Ctrl+K** (or the + button on mobile) and type a task in plain words:
 horizon/
 ├─ apps/
 │  ├─ client/        React UI shared by every platform (runs in a browser for development)
-│  ├─ android/       Capacitor shell + Kotlin alarm/voice/widget plugin        (Phase 7)
-│  └─ desktop/       Tauri shell: tray, scheduler, toasts, speech, Ctrl+K      (Phase 7)
+│  ├─ client/android/ Capacitor Android project (exact-alarm reminders)
+│  └─ desktop/       Tauri shell: tray, notifications, Ctrl+Alt+K, mini countdown
 ├─ packages/
 │  ├─ core/          Time, countdown, priority, scheduling, free-time engines
 │  ├─ ui/            Design tokens, shared clock hook, components
@@ -106,11 +107,11 @@ Key principles:
 
 ## Installation
 
-Release builds (Android APK, Windows installer) will be published from GitHub Actions starting in Phase 7.
+Test builds of the Android APK and the Windows installer are produced by GitHub Actions on every push; see [docs/install.md](docs/install.md).
 
 ## Development setup
 
-Requirements: Node.js 22+, pnpm 10+. Rust (stable) for the Windows app; Android Studio / Android SDK for the Android app (from Phase 7).
+Requirements: Node.js 24+, pnpm 10+. Rust (stable) for the Windows app; JDK 21 and the Android SDK for the Android app.
 
 ```bash
 git clone https://github.com/jeff-khan/horizon-command-center.git
@@ -133,7 +134,15 @@ PGURL=postgres://postgres@localhost/postgres bash supabase/tests/run.sh
 pnpm build                          # type-checks and builds the web client into apps/client/dist
 ```
 
-Android and Windows build instructions will be added in Phase 7.
+Native builds (normally done by CI):
+
+```bash
+pnpm --filter @horizon/client build
+# Android (needs JDK 21 + Android SDK)
+cd apps/client && npx cap sync android && cd android && ./gradlew assembleDebug
+# Windows (on Windows, needs Rust)
+pnpm --filter @horizon/desktop exec tauri build
+```
 
 ## Environment variable configuration
 

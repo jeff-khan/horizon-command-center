@@ -86,3 +86,34 @@ describe("reminders", () => {
     expect(modeFor(rule({ mode: "notify" }), 3)).toBe("notify");
   });
 });
+
+import { osIdFor, plannedFirings } from "../src/reminders.js";
+describe("planned firings for OS schedulers", () => {
+  it("lists the first firing and its repeats with escalation and spoken text at fire time", () => {
+    const s = src({ reminders: [rule({ repeatEveryMin: 5, repeatCount: 2, escalate: true })] });
+    const p = plannedFirings(reminderInstances([s], at(0), at(23)), [], at(9), at(23), { tz: TZ, quiet: off });
+    expect(p.map((x) => [x.attempt, x.mode, x.body])).toEqual([
+      [0, "notify", "EEE report is due in 30 minutes."],
+      [1, "voice", "EEE report is due in 25 minutes."],
+      [2, "alarm", "EEE report is due in 20 minutes."],
+    ]);
+    expect(new Set(p.map((x) => x.osId)).size).toBe(3);
+    expect(p.every((x) => x.osId > 0 && x.osId < 2 ** 31)).toBe(true);
+  });
+  it("skips delivered attempts and follows a snooze", () => {
+    const inst = reminderInstances([src({ reminders: [rule({ mode: "alarm" })] })], at(0), at(23));
+    const k = inst[0]!.key;
+    expect(plannedFirings(inst, [deliver(k, 0, at(16, 30), "dismiss")], at(16, 31), at(23), { tz: TZ, quiet: off })).toEqual([]);
+    const p = plannedFirings(inst, [deliver(k, 0, at(16, 30), "snooze", at(16, 45))], at(16, 31), at(23), { tz: TZ, quiet: off });
+    expect(p.map((x) => [x.attempt, x.at])).toEqual([[1, at(16, 45)]]);
+  });
+  it("quiet hours are judged at fire time", () => {
+    const s = src({ deadlineAt: at(23, 30), reminders: [rule({ mode: "alarm" })] });
+    const p = plannedFirings(reminderInstances([s], at(0), at(23, 59)), [], at(9), at(23, 59), { tz: TZ, quiet: { enabled: true, startMin: 22 * 60, endMin: 7 * 60 } });
+    expect([p[0]!.mode, p[0]!.quiet]).toEqual(["notify", true]);
+  });
+  it("os ids are stable", () => {
+    expect(osIdFor("a#0")).toBe(osIdFor("a#0"));
+    expect(osIdFor("a#0")).not.toBe(osIdFor("a#1"));
+  });
+});

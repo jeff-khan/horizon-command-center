@@ -4,6 +4,7 @@ import { Countdown, useNow } from "@horizon/ui";
 import { chime } from "../lib/chime.js";
 import { tz } from "../lib/format.js";
 import { speak, startAlarmSound, stopAlarmSound, systemNotify } from "../lib/notify.js";
+import { platform, wasScheduledNatively } from "../lib/platform.js";
 import { usePrefs } from "../lib/prefs.js";
 import { useDeliveries, useReminderInstances } from "../lib/reminders.js";
 import { go } from "../lib/router.js";
@@ -45,12 +46,14 @@ export function ReminderHost() {
         attempt: f.attempt,
         firedAt: now,
         mode: f.mode,
-        action: f.late ? "missed" : null,
+        // On Android, a late firing was already shown by the OS while the app was closed.
+        action: f.late ? (platform === "android" && wasScheduledNatively(id) ? null : "missed") : null,
         snoozeUntil: null,
         text: f.text,
       };
       void store.recordFiring(d).then((mine) => {
         if (!mine) return; // another tab or device already delivered it
+        if (f.late && d.action === null) return; // shown by Android while closed
         if (f.late) {
           toast(`Missed while Horizon was closed: ${f.instance.source.title}.`, { label: "View", run: () => go("notifications") });
           return;

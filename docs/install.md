@@ -1,0 +1,33 @@
+# Installing the Android and Windows apps
+
+Both apps are built automatically by GitHub Actions on every push to `main`. They are test builds: the Android app is signed with a debug key, and the Windows installer is not code-signed yet, so Windows SmartScreen will warn you.
+
+## Download a build
+
+1. Open the repository on GitHub and go to **Actions**.
+2. Choose **Android app** or **Windows app**, then the newest run with a green tick.
+3. Under **Artifacts**, download `horizon-android-debug` (contains `app-debug.apk`) or `horizon-windows-installer` (contains an `.exe` and an `.msi`). Artifacts are kept for 30 days.
+
+## Android (8.0 or newer)
+
+1. Copy `app-debug.apk` to the phone and open it. Allow "install unknown apps" for your file manager or browser when asked.
+2. Open Horizon → **Notifications** → **Allow notifications and exact alarms**.
+3. If your phone is Xiaomi, Oppo, Vivo or Samsung with battery saving: Settings → Apps → Horizon → Battery → *Unrestricted*. Otherwise the system may delay reminders.
+
+How reminders work on Android: the app hands the next 7 days of reminders (up to 60) to the system as exact alarms. They fire with the app closed, with the screen off and after a restart. With the app closed you get a notification (with **Snooze 10 min** and **Done** buttons), using the *Alarms* channel for alarm reminders. The spoken announcement and the full-screen alarm happen when the app is open. Android limits Doze-mode alarms to about one every 9 minutes per app.
+
+## Windows 10 / 11
+
+1. Run the `.exe` installer (installs for your user, no admin needed). If SmartScreen warns, choose **More info → Run anyway**.
+2. Closing the window keeps Horizon in the **system tray** (near the clock), where reminders, voice and alarms keep working. Use the tray menu's **Quit** to stop it completely.
+3. In **Notifications**, tick **Start Horizon with Windows** so reminders survive a restart.
+4. **Ctrl+Alt+K** opens Quick add from any app. The tray menu also shows or hides a small always-on-top **mini countdown**.
+
+## What to test (and tell me)
+
+- Create a task due in 20 minutes with an *Alarm* reminder 15 minutes before. Close the app (Android: swipe it away; Windows: close the window). Does the reminder arrive on time?
+- Android: restart the phone with a reminder pending. Does it still fire?
+- Snooze and Done from the Android notification buttons.
+- Windows: does the spoken reminder play with the window closed?
+
+Phone and PC do not sync with each other yet; that is Phase 8.

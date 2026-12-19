@@ -11,15 +11,23 @@
     "test": "echo 'client: no tests yet'"
   },
   "dependencies": {
+    "@capacitor/android": "9.2.0",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/core": "9.2.0",
+    "@capacitor/local-notifications": "9.0.1",
     "@horizon/core": "workspace:*",
     "@horizon/data": "workspace:*",
     "@horizon/ui": "workspace:*",
+    "@tauri-apps/api": "2.13.0",
+    "@tauri-apps/plugin-autostart": "2.7.0",
+    "@tauri-apps/plugin-notification": "2.8.1",
     "dexie": "^4.4.7",
     "dexie-react-hooks": "^4.4.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@capacitor/cli": "9.2.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^5.0.0",

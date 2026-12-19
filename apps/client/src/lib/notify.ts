@@ -4,6 +4,7 @@
  * is closed need the Android and Windows apps (Phase 7).
  */
 import { getPrefs } from "./prefs.js";
+import { platform } from "./platform.js";
 
 export type Permission = NotificationPermission | "unsupported";
 
@@ -22,6 +23,11 @@ export async function requestNotificationPermission(): Promise<Permission> {
 
 /** System notification (shows even when the tab is in the background, while the browser runs). */
 export function systemNotify(title: string, body: string, tag: string, onClick?: () => void): boolean {
+  if (platform === "windows") {
+    void import("./native-windows.js").then((m) => m.windowsNotify(title, body));
+    return true;
+  }
+  if (platform === "android") return true; // the OS already posted it from the native schedule
   if (notificationPermission() !== "granted") return false;
   try {
     const n = new Notification(title, { body, tag, requireInteraction: false });

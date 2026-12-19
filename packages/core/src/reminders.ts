@@ -174,3 +174,70 @@ export function withDefaultReminder(s: ReminderSource, def: { enabled: boolean; 
     reminders: [{ id: "default", offsetMin: def.offsetMin, anchor: s.startAt != null ? "start" : "deadline", mode: def.mode, repeatEveryMin: 0, repeatCount: 0, escalate: false, message: null }],
   };
 }
+
+export interface PlannedFiring {
+  /** `${instanceKey}#${attempt}`, same id the in-app delivery would use. */
+  id: string;
+  /** 31-bit positive integer for OS notification ids. */
+  osId: number;
+  instanceKey: string;
+  attempt: number;
+  at: number;
+  mode: ReminderMode;
+  title: string;
+  body: string;
+  sourceKind: ReminderSourceKind;
+  sourceId: string;
+  quiet: boolean;
+}
+
+/** Stable 31-bit hash (FNV-1a) for OS notification ids. */
+export function osIdFor(id: string): number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < id.length; i++) {
+    h ^= id.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return (h >>> 1) || 1;
+}
+
+/**
+ * Every future firing in (now, until], assuming nobody answers: for OS
+ * schedulers that must fire with the app closed. Already-delivered or answered
+ * firings are skipped; a snooze moves the next attempt to the snooze time.
+ */
+export function plannedFirings(instances: ReminderInstance[], deliveries: Delivery[], now: number, until: number, o: { tz: string; quiet: QuietHours }, max = 60): PlannedFiring[] {
+  const byInst = new Map<string, Delivery[]>();
+  for (const d of deliveries) byInst.set(d.instanceKey, [...(byInst.get(d.instanceKey) ?? []), d]);
+  const out: PlannedFiring[] = [];
+  for (const inst of instances) {
+    const ds = (byInst.get(inst.key) ?? []).sort((a, b) => a.attempt - b.attempt);
+    if (ds.some((d) => d.action && d.action !== "snooze")) continue;
+    const last = ds[ds.length - 1];
+    let attempt = last ? last.attempt + 1 : 0;
+    let at = !last ? inst.fireAt : last.action === "snooze" && last.snoozeUntil != null ? last.snoozeUntil : last.firedAt + inst.rule.repeatEveryMin * MINUTE;
+    if (last && last.action !== "snooze" && (inst.rule.repeatEveryMin <= 0 || last.attempt >= inst.rule.repeatCount)) continue;
+    for (; attempt <= (inst.rule.repeatEveryMin > 0 ? inst.rule.repeatCount : attempt); attempt++) {
+      if (at > now && at <= until) {
+        const quiet = inQuietHours(at, o.tz, o.quiet) && !inst.source.critical;
+        const id = `${inst.key}#${attempt}`;
+        out.push({
+          id,
+          osId: osIdFor(id),
+          instanceKey: inst.key,
+          attempt,
+          at,
+          mode: quiet ? "notify" : modeFor(inst.rule, attempt),
+          title: inst.source.title,
+          body: reminderText(inst, at),
+          sourceKind: inst.source.kind,
+          sourceId: inst.source.id,
+          quiet,
+        });
+      }
+      if (inst.rule.repeatEveryMin <= 0) break;
+      at += inst.rule.repeatEveryMin * MINUTE;
+    }
+  }
+  return out.sort((a, b) => a.at - b.at).slice(0, max);
+}

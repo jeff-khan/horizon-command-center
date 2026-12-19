@@ -4,6 +4,7 @@ import { Countdown, useNow } from "@horizon/ui";
 import { toast } from "../components/Toast.js";
 import { chime, unlockAudio } from "../lib/chime.js";
 import { notificationPermission, requestNotificationPermission, speak, speechSupported, systemNotify, voices, type Permission } from "../lib/notify.js";
+import { platform, PLATFORM_LABEL } from "../lib/platform.js";
 import { setPrefs, usePrefs } from "../lib/prefs.js";
 import { useDeliveries, useReminderInstances } from "../lib/reminders.js";
 import { useTasks } from "../lib/store.js";
@@ -21,6 +22,10 @@ export function NotificationsPage() {
   const now = useNow();
   const [perm, setPerm] = useState<Permission>(notificationPermission());
   const [voiceList, setVoiceList] = useState(voices());
+  const [android, setAndroid] = useState<{ notifications: string; exact: string } | null>(null);
+  useEffect(() => {
+    if (platform === "android") void import("../lib/native-android.js").then((m) => m.androidPermissions()).then(setAndroid).catch(() => undefined);
+  }, []);
   useEffect(() => {
     if (!speechSupported()) return;
     const on = () => setVoiceList(voices());
@@ -39,12 +44,25 @@ export function NotificationsPage() {
       </header>
 
       <section className="card notif__status">
-        <h2 className="h3">This browser</h2>
+        <h2 className="h3">This device · {PLATFORM_LABEL[platform]}</h2>
         <ul className="checks">
-          <li className={perm === "granted" ? "ok" : "no"}>
+          {platform === "android" && android && (
+            <>
+              <li className={android.notifications === "granted" ? "ok" : "no"}>Notifications: {android.notifications === "granted" ? "allowed" : "not allowed"}</li>
+              <li className={android.exact === "granted" ? "ok" : "no"}>
+                Exact alarms: {android.exact === "granted" ? "allowed, reminders fire on time with the app closed" : "off, reminders may arrive late"}
+              </li>
+              {(android.notifications !== "granted" || android.exact !== "granted") && (
+                <li><button className="btn btn--ghost" onClick={async () => { const m = await import("../lib/native-android.js"); await m.requestAndroidPermissions(); setAndroid(await m.androidPermissions()); }}>Allow notifications and exact alarms</button></li>
+              )}
+            </>
+          )}
+          {platform === "windows" && <li className="ok">Background: Horizon keeps running in the system tray when you close the window, so reminders keep firing</li>}
+          {platform === "windows" && <AutostartRow />}
+          {platform === "web" && <li className={perm === "granted" ? "ok" : "no"}>
             System notifications: {perm === "granted" ? "allowed" : perm === "denied" ? "blocked in browser settings" : perm === "unsupported" ? "not supported here" : "not allowed yet"}
             {perm === "default" && <button className="btn btn--ghost" onClick={async () => setPerm(await requestNotificationPermission())}>Allow</button>}
-          </li>
+          </li>}
           <li className={speechSupported() ? "ok" : "no"}>Spoken reminders: {speechSupported() ? `available (${voiceList.length} voices)` : "not supported in this browser"}</li>
           <li className="ok">Alarm screen and sound: available while Horizon is open</li>
         </ul>
@@ -54,7 +72,13 @@ export function NotificationsPage() {
           <button className="btn" onClick={() => { unlockAudio(); dispatchEvent(new Event("hz-test-alarm")); }}>Test alarm</button>
         </div>
         <p className="hint limits">
-          <strong>Limits of the web version:</strong> reminders fire only while Horizon is open in a browser tab (it can be in the background). If the tab or browser is closed, nothing can ring; reminders that were missed are listed below when you come back. Reliable alarms with the app closed come with the Android and Windows apps. Browsers also block sound until you click somewhere on the page once.
+          {platform === "android" ? (
+            <><strong>On Android:</strong> reminders are scheduled with the system as exact alarms for the next 7 days, so they fire with the app closed, with the screen off and after a restart. When the app is closed they arrive as a notification or alarm-style notification; the spoken announcement and full-screen alarm happen when the app is open. Some phones (Xiaomi, Oppo, Vivo, some Samsung modes) stop background apps; if reminders are late, turn off battery optimisation for Horizon.</>
+          ) : platform === "windows" ? (
+            <><strong>On Windows:</strong> closing the window keeps Horizon in the system tray, where reminders, voice and alarms keep working. Choosing Quit in the tray menu stops them. Focus Assist (Do Not Disturb) can hide notifications.</>
+          ) : (
+            <><strong>Limits of the web version:</strong> reminders fire only while Horizon is open in a browser tab (it can be in the background). If the tab or browser is closed, nothing can ring; reminders that were missed are listed below when you come back. Reliable alarms with the app closed need the Android or Windows app. Browsers also block sound until you click somewhere on the page once.</>
+          )}
         </p>
       </section>
 
@@ -142,5 +166,21 @@ export function NotificationsPage() {
         </div>
       </section>
     </div>
+  );
+}
+
+function AutostartRow() {
+  const [on, setOn] = useState<boolean | null>(null);
+  useEffect(() => {
+    void import("@tauri-apps/plugin-autostart").then((m) => m.isEnabled()).then(setOn).catch(() => setOn(null));
+  }, []);
+  if (on == null) return null;
+  return (
+    <li className={on ? "ok" : "no"}>
+      <label className="inline">
+        <input type="checkbox" checked={on} onChange={async (e) => { const m = await import("@tauri-apps/plugin-autostart"); if (e.target.checked) await m.enable(); else await m.disable(); setOn(await m.isEnabled()); }} />
+        Start Horizon with Windows (in the tray), so reminders work after a restart
+      </label>
+    </li>
   );
 }

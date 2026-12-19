@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { CommandPalette } from "./components/CommandPalette.js";
+import { NativeBridge } from "./components/NativeBridge.js";
 import { ReminderHost } from "./components/ReminderHost.js";
 import { Shell } from "./components/Shell.js";
 import { TaskEditor } from "./components/TaskEditor.js";
@@ -11,6 +12,8 @@ import { BrainDumpPage } from "./pages/BrainDump.js";
 import { CalendarPage } from "./pages/Calendar.js";
 import { NotificationsPage } from "./pages/Notifications.js";
 import { RoutinePage } from "./pages/Routine.js";
+import { MiniPage } from "./pages/Mini.js";
+import { platform } from "./lib/platform.js";
 import { TodayPage } from "./pages/Today.js";
 import { WeekPage } from "./pages/Week.js";
 import { CompletedPage } from "./pages/Completed.js";
@@ -51,6 +54,14 @@ function Main() {
     return () => removeEventListener("keydown", onKey);
   }, []);
 
+  // Windows app: tray menu or Ctrl+Alt+K from anywhere opens Quick add.
+  useEffect(() => {
+    if (platform !== "windows") return;
+    let off: (() => void) | undefined;
+    void import("@tauri-apps/api/event").then(({ listen }) => listen("hz-quick-add", () => setPalette(true)).then((u) => (off = u)));
+    return () => off?.();
+  }, []);
+
   useEffect(() => {
     document.getElementById("main")?.scrollTo?.(0, 0);
     window.scrollTo(0, 0);
@@ -76,6 +87,9 @@ function Main() {
     }
   })();
 
+  // The Windows mini countdown window shows only the countdown (no reminders, to avoid double alerts).
+  if (route === "mini") return <MiniPage />;
+
   return (
     <>
       <Shell route={route} onQuickAdd={openPalette}>{page}</Shell>
@@ -83,6 +97,7 @@ function Main() {
       <TaskEditor taskId={editing} onClose={closeEditor} />
       <Toaster />
       <ReminderHost />
+      <NativeBridge />
     </>
   );
 }
