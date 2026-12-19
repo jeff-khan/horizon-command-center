@@ -15,9 +15,9 @@ It is built to answer, at any moment:
 
 ## Screenshots
 
-| Dark | Light (mobile) |
-| --- | --- |
-| ![Design system, dark theme](docs/screenshots/design-system-dark.png) | ![Design system, light theme on mobile](docs/screenshots/design-system-mobile-light.png) |
+| Light | Dark | Mobile |
+| --- | --- | --- |
+| ![Design system, light theme](docs/screenshots/design-system-light.png) | ![Design system, dark theme](docs/screenshots/design-system-dark.png) | ![Design system on mobile](docs/screenshots/design-system-mobile-dark.png) |
 
 *Phase 1 design-system page: live countdowns in every state, priority explanation, palette.*
 
@@ -28,7 +28,7 @@ It is built to answer, at any moment:
 | Timestamp-based countdown engine (Upcoming / Starting now / In progress / Overdue / Completed), `DD Days : HH Hours : MM Minutes : SS Seconds` | ✅ Implemented + unit-tested |
 | Shared one-timer clock, aligned to wall-clock seconds, resync on wake/focus, server clock offset | ✅ Implemented + unit-tested |
 | Deterministic importance / urgency / priority engine with plain-language explanations and manual override | ✅ Implemented + unit-tested |
-| Horizon design tokens (light/dark), countdown component (compact/large), reduced-motion support | ✅ Implemented, visually checked in browser |
+| Horizon \"Solstice\" design tokens (warm cream / night, burgundy-rust-amber-gold spectrum), Orbit artwork with remaining-time arc, bundled Manrope + Fraunces fonts, countdown component (compact/large), reduced-motion support | ✅ Implemented, visually checked in browser |
 | Task management (fields, subtasks, dependencies, recurrence, quick add, brain dump, search) | 🔜 Phase 2 |
 | Stopwatch, timers, Pomodoro, Focus Mode | 🔜 Phase 3 |
 | Free-time detection, opportunity detector, "What should I do now?" | 🔜 Phase 4 |

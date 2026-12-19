@@ -1,0 +1,11 @@
+.hz-orbit { width: 100%; height: auto; display: block; overflow: visible; }
+.hz-orbit__band line { stroke: var(--rust); stroke-opacity: .35; stroke-width: .6; }
+.hz-orbit__rings circle { fill: none; stroke: var(--amber); stroke-opacity: .45; stroke-width: .5; }
+.hz-orbit__arcs circle { fill: none; stroke: var(--rust); stroke-width: 1; stroke-linecap: round; transform-origin: 300px 260px; animation: hz-spin 90s linear infinite; }
+.hz-orbit__arcs circle:nth-child(2) { animation-duration: 140s; animation-direction: reverse; stroke: var(--terracotta); }
+.hz-orbit__arcs circle:nth-child(3) { animation-duration: 120s; stroke: var(--gold); }
+.hz-orbit__progress { fill: none; stroke: var(--rust); stroke-width: 2; stroke-linecap: round; transition: stroke-dasharray 900ms linear; }
+[data-theme="dark"] .hz-orbit__progress { stroke: var(--gold); }
+.hz-orbit__axis { stroke: var(--line); stroke-width: .6; }
+@keyframes hz-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .hz-orbit__arcs circle { animation: none; } .hz-orbit__progress { transition: none; } }

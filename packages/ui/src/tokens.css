@@ -1,33 +1,46 @@
-/* Horizon design tokens. Dark is default; [data-theme="light"] switches. */
+/* Horizon design tokens — "Solstice" palette.
+ * Warm cream ground, burgundy → rust → terracotta → amber → gold gradients,
+ * fine-line arcs. Light is the default; [data-theme="dark"] is the same idea at night. */
 :root {
-  --font-ui: "Inter Tight", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
-  --font-display: "Fraunces", "Iowan Old Style", Georgia, serif;
-  --font-num: "Inter Tight", "Segoe UI Variable", system-ui, sans-serif;
+  --font-ui: "Manrope Variable", "Manrope", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Fraunces Variable", "Fraunces", "Iowan Old Style", Georgia, serif;
+  --font-num: "Manrope Variable", "Manrope", "Segoe UI Variable", system-ui, sans-serif;
 
   --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
   --space-5: 24px; --space-6: 32px; --space-7: 48px; --space-8: 72px;
-  --radius-s: 10px; --radius-m: 16px; --radius-l: 28px; --radius-pill: 999px;
+  --radius-s: 10px; --radius-m: 18px; --radius-l: 32px; --radius-pill: 999px;
   --ease: cubic-bezier(.2,.7,.2,1);
   --dur-fast: 180ms; --dur: 260ms; --dur-slow: 320ms;
 
-  --bg: #121214; --surface: #1B1B1F; --surface-2: #232328; --overlay: rgba(27,27,31,.72);
-  --text: #EDE9E3; --text-muted: #9A958E; --text-faint: #6A665F;
-  --accent: #F2A47A; --accent-ink: #1A1209;
-  --sage: #9DB8A0; --mist: #8FA9C7; --lilac: #B4A3C9; --sand: #D8C3A0; --rose: #D98A8A;
-  --state-upcoming: var(--text); --state-starting: var(--accent); --state-progress: var(--sage);
-  --state-overdue: var(--rose); --state-done: var(--text-faint);
-  --shadow: 0 1px 0 rgba(255,255,255,.03) inset, 0 20px 40px -24px rgba(0,0,0,.6);
-  --aura-a: rgba(242,164,122,.22); --aura-b: rgba(143,169,199,.18); --aura-c: rgba(180,163,201,.14);
-  color-scheme: dark;
-}
-[data-theme="light"] {
-  --bg: #F6F3EE; --surface: #FFFFFF; --surface-2: #EFEBE4; --overlay: rgba(255,255,255,.72);
-  --text: #1D1C1A; --text-muted: #6E6A63; --text-faint: #A29D95;
-  --accent: #C9683F; --accent-ink: #FFFFFF;
-  --sage: #5F7F64; --mist: #4F6F95; --lilac: #7A6797; --sand: #9C7F4E; --rose: #B5535A;
-  --shadow: 0 1px 2px rgba(29,28,26,.04), 0 18px 36px -24px rgba(29,28,26,.25);
-  --aura-a: rgba(201,104,63,.16); --aura-b: rgba(79,111,149,.12); --aura-c: rgba(122,103,151,.10);
+  /* Spectrum (shared by both themes) */
+  --burgundy: #7A2E3A;
+  --wine: #4A1A22;
+  --rust: #B5432A;
+  --terracotta: #D9714A;
+  --amber: #E8A55B;
+  --gold: #E9C88A;
+
+  /* Light (default) */
+  --bg: #EEE2D5; --surface: #F6EDE3; --surface-2: #E6D6C6; --overlay: rgba(246,237,227,.78);
+  --text: #2A1518; --text-muted: #7A5F58; --text-faint: #AE968C;
+  --line: rgba(122,46,58,.28); --line-soft: rgba(181,67,42,.16);
+  --accent: var(--rust); --accent-ink: #FFF6EE;
+  --state-upcoming: var(--text); --state-starting: var(--rust); --state-progress: #A86A1F;
+  --state-overdue: var(--burgundy); --state-done: var(--text-faint);
+  --shadow: 0 1px 0 rgba(255,255,255,.6) inset, 0 24px 48px -32px rgba(74,26,34,.35);
+  --aura-a: rgba(217,113,74,.22); --aura-b: rgba(122,46,58,.14); --aura-c: rgba(233,200,138,.35);
   color-scheme: light;
+}
+[data-theme="dark"] {
+  --bg: #170D0E; --surface: #221416; --surface-2: #2E1B1D; --overlay: rgba(34,20,22,.78);
+  --text: #F3E6D8; --text-muted: #BFA597; --text-faint: #7E655C;
+  --line: rgba(233,200,138,.30); --line-soft: rgba(217,113,74,.18);
+  --accent: var(--terracotta); --accent-ink: #1A0D0E;
+  --state-upcoming: var(--text); --state-starting: var(--amber); --state-progress: var(--gold);
+  --state-overdue: #E07A6A; --state-done: var(--text-faint);
+  --shadow: 0 1px 0 rgba(255,255,255,.03) inset, 0 24px 48px -28px rgba(0,0,0,.7);
+  --aura-a: rgba(217,113,74,.18); --aura-b: rgba(122,46,58,.30); --aura-c: rgba(233,200,138,.10);
+  color-scheme: dark;
 }
 @media (prefers-reduced-motion: reduce) {
   :root { --dur-fast: 0ms; --dur: 0ms; --dur-slow: 0ms; }
