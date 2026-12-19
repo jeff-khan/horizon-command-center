@@ -5,11 +5,21 @@ import { DAY, HOUR, MINUTE, computePriority, type TimedItem } from "@horizon/cor
 type Theme = "dark" | "light";
 
 export function App() {
-  const [theme, setTheme] = useState<Theme>(() => (localStorage.getItem("hz-theme") as Theme) ?? "dark");
+  const [theme, setTheme] = useState<Theme>(() => {
+    try {
+      return (localStorage.getItem("hz-theme") as Theme) ?? "dark";
+    } catch {
+      return "dark";
+    }
+  });
   const [size, setSize] = useState<"compact" | "large">("large");
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    localStorage.setItem("hz-theme", theme);
+    try {
+      localStorage.setItem("hz-theme", theme);
+    } catch {
+      /* storage unavailable: theme still applies for this session */
+    }
   }, [theme]);
 
   // Demo items anchored to page-load time; real data arrives in Phase 2.
