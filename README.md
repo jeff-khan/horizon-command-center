@@ -11,13 +11,13 @@ It is built to answer, at any moment:
 5. How much free time do I have, and what fits in it?
 6. What should I do next?
 
-> **Status: early development (Phases 1–2 of 10 complete).** The sections below mark what is implemented and tested versus planned. Nothing is marked done until its underlying behaviour is tested — and device features (alarms, voice, phone↔PC sync) only after testing on real hardware.
+> **Status: early development (Phases 1–3 of 10 complete).** The sections below mark what is implemented and tested versus planned. Nothing is marked done until its underlying behaviour is tested — and device features (alarms, voice, phone↔PC sync) only after testing on real hardware.
 
 ## Screenshots
 
-| Command center | Deadline radar | Mobile |
-| --- | --- | --- |
-| ![Home command center](docs/screenshots/home.png) | ![Deadline radar](docs/screenshots/deadlines.png) | ![Home on mobile](docs/screenshots/home-mobile.png) |
+| Command center | Focus | Deadline radar | Mobile |
+| --- | --- | --- | --- |
+| ![Home command center](docs/screenshots/home.png) | ![Focus mode](docs/screenshots/focus.png) | ![Deadline radar](docs/screenshots/deadlines.png) | ![Home on mobile](docs/screenshots/home-mobile.png) |
 
 | Design system, light | Design system, dark |
 | --- | --- |
@@ -35,7 +35,7 @@ It is built to answer, at any moment:
 | Home command center, All tasks (search, filters, sort), Deadline radar, Completed, Brain dump, Settings (theme, categories, JSON export) | ✅ Implemented + browser-tested |
 | Local-first storage in IndexedDB with an outbox ready for sync | ✅ Implemented + tested |
 | Supabase schema: 16 tables, Row Level Security on every table, server-side versioning | ✅ Implemented + tested on PostgreSQL 16 |
-| Stopwatch, timers, Pomodoro, Focus Mode | 🔜 Phase 3 |
+| Focus Mode: Pomodoro (custom intervals), countdown, stopwatch, pause/resume, +5 min, distraction-free, session history; focused minutes added to the task; running timer shown on every page | ✅ Implemented + tested (incl. simulated sleep and reload) |
 | Free-time detection, opportunity detector, "What should I do now?" | 🔜 Phase 4 |
 | Calendar (day/week/month/year/agenda), weekly routine + templates, time blocking, re-planning, carry-forward | 🔜 Phase 5 |
 | Reminders actually firing: notifications, voice (TTS), alarms, snooze, escalation, quiet hours | 🔜 Phase 6 |
@@ -137,7 +137,7 @@ Copy `.env.example` to `.env.local` and fill in your own values. **Never commit 
 
 1. ✅ Foundation and design system
 2. ✅ Task management and database (cloud sync itself lands in Phase 8)
-3. Countdown and time management (timers, Pomodoro, Focus Mode)
+3. ✅ Countdown and time management (timers, Pomodoro, Focus Mode)
 4. Priority, free-time manager and recommendations
 5. Calendar, weekly routine, scheduling and re-planning
 6. Notifications, alarms and voice

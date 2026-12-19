@@ -79,3 +79,38 @@ describe("Store", () => {
     expect(data.categories).toHaveLength(8);
   });
 });
+
+describe("timers", () => {
+  it("one active timer; stop credits focused minutes to the task", async () => {
+    const s = makeStore();
+    const t = await s.createTask({ title: "Write essay" });
+    const timer = await s.startTimer("stopwatch", { taskId: t.id });
+    expect((await s.getTask(t.id))!.status).toBe("active");
+    clock += 10 * 60_000;
+    await s.pauseTimer(timer.id);
+    clock += 60 * 60_000; // paused time is not counted
+    await s.resumeTimer(timer.id);
+    clock += 5 * 60_000;
+    const { creditedMin } = await s.stopTimer(timer.id);
+    expect(creditedMin).toBe(15);
+    const after = (await s.getTask(t.id))!;
+    expect(after.actualMin).toBe(15);
+    expect(after.status).toBe("pending");
+    expect(await s.activeTimer()).toBeUndefined();
+    expect(await s.timerHistory()).toHaveLength(1);
+  });
+  it("starting a new timer stops the previous one", async () => {
+    const s = makeStore();
+    const a = await s.startTimer("countdown", { plannedMs: 60_000 });
+    clock += 1000;
+    const b = await s.startTimer("stopwatch");
+    expect((await s.activeTimer())!.id).toBe(b.id);
+    expect((await s.db.timers.get(a.id))!.endedAt).not.toBeNull();
+  });
+  it("active timer survives a reopen of the database (app restart)", async () => {
+    const s = makeStore();
+    const t = await s.startTimer("pomodoro");
+    const s2 = new Store(new HorizonDB(s.db.name), { now: () => clock });
+    expect((await s2.activeTimer())!.id).toBe(t.id);
+  });
+});

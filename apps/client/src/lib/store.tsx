@@ -49,3 +49,12 @@ export function useBrainDump(): BrainDumpItem[] {
   const s = useStore();
   return useLiveQuery(() => s.brainDump(), [s]) ?? EMPTY_B;
 }
+
+export function useActiveTimer() {
+  const s = useStore();
+  return useLiveQuery(() => s.activeTimer(), [s]);
+}
+export function useTimerHistory() {
+  const s = useStore();
+  return useLiveQuery(() => s.timerHistory(30), [s]) ?? [];
+}

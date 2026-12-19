@@ -35,3 +35,11 @@ These are design decisions; each is verified on real devices in Phase 7 before b
 ## Live list updates
 
 Countdowns re-render every second from the shared clock. Lists (overdue, active, upcoming) are re-sorted only when a minute passes or when any task's start or deadline is crossed, so a task moves to Overdue the second its deadline passes without re-sorting hundreds of tasks every second.
+
+## Timers (Focus, stopwatch, countdown, Pomodoro)
+
+- A timer is a record of `runningSince`, `accumulatedMs`, `plannedMs` and Pomodoro settings. Its display is computed as `accumulatedMs + (now − runningSince)`; nothing counts in memory. Any device that has the record shows the same time.
+- Pomodoro phases are derived from total active time, so the current phase and round are always reproducible.
+- Start, pause and resume are aligned to whole seconds so displayed seconds change exactly on the shared clock's tick.
+- Only one timer runs at a time. Stopping credits focused minutes (work phases only, for Pomodoro) to the linked task's actual time.
+- In this phase, chimes play only while the app is open. Alerts while the app is closed come from native notifications in Phase 6.

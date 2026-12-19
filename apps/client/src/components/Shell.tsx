@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { go, type Route } from "../lib/router.js";
 import { Icon } from "./Icon.js";
+import { TimerPill } from "./TimerPill.js";
 
 export const NAV: { route: Route; label: string; mobile?: boolean }[] = [
   { route: "home", label: "Command center", mobile: true },
@@ -32,6 +33,7 @@ export function Shell({ route, onQuickAdd, children }: { route: Route; onQuickAd
           <span>Quick add</span>
           <kbd>Ctrl K</kbd>
         </button>
+        <TimerPill />
         <ul>
           {NAV.map((n) => (
             <li key={n.route}>
@@ -44,6 +46,7 @@ export function Shell({ route, onQuickAdd, children }: { route: Route; onQuickAd
         </ul>
       </nav>
       <main className="main" id="main">
+        <div className="mobile-timer"><TimerPill /></div>
         {children}
       </main>
       <nav className="tabbar" aria-label="Main">

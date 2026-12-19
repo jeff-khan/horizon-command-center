@@ -14,8 +14,17 @@ import {
   type Category,
   type Task,
   type ValidationError,
+  type PomodoroConfig,
+  type TimerKind,
+  type TimerRecord,
+  creditedMinutes,
+  extendCountdown,
+  pauseTimer,
+  resumeTimer,
+  startTimer,
+  stopTimer,
 } from "@horizon/core";
-import { HorizonDB } from "./db.js";
+import { HorizonDB, type TimerSession } from "./db.js";
 
 export class ValidationFailed extends Error {
   constructor(public errors: ValidationError[]) {
@@ -197,11 +206,70 @@ export class Store {
     await this.write("brainDump", touch({ ...item, deletedAt: this.now() }, this.now(), dev));
   }
 
+  // ---------- timers ----------
+
+  /** The one running or paused timer, if any. */
+  async activeTimer(): Promise<TimerSession | undefined> {
+    const all = await this.db.timers.toArray();
+    return all.filter((t) => t.deletedAt == null && t.endedAt == null).sort((a, b) => b.createdAt - a.createdAt)[0];
+  }
+
+  async timerHistory(limit = 50): Promise<TimerSession[]> {
+    const all = await this.db.timers.orderBy("createdAt").reverse().toArray();
+    return all.filter((t) => t.deletedAt == null && t.endedAt != null).slice(0, limit);
+  }
+
+  /** Start a timer. Any other active timer is stopped first (one focus at a time). */
+  async startTimer(kind: TimerKind, opts: { taskId?: string | null; plannedMs?: number | null; pomodoro?: PomodoroConfig | null } = {}): Promise<TimerSession> {
+    const existing = await this.activeTimer();
+    if (existing) await this.stopTimer(existing.id);
+    const dev = await this.deviceId();
+    const now = this.now();
+    const rec: TimerSession = { ...startTimer(newId(), kind, now, opts), updatedAt: now, version: 1, deviceId: dev, deletedAt: null };
+    await this.write("timers", rec);
+    if (rec.taskId) {
+      const task = await this.getTask(rec.taskId);
+      if (task && task.status !== "active") await this.write("tasks", touch({ ...task, status: "active" as const }, now, dev));
+    }
+    return rec;
+  }
+
+  private async changeTimer(id: string, fn: (t: TimerRecord, now: number) => TimerRecord): Promise<TimerSession> {
+    const cur = await this.db.timers.get(id);
+    if (!cur) throw new Error("Timer not found");
+    const dev = await this.deviceId();
+    const now = this.now();
+    const next = touch({ ...cur, ...fn(cur, now) }, now, dev) as TimerSession;
+    await this.write("timers", next);
+    return next;
+  }
+
+  pauseTimer(id: string) { return this.changeTimer(id, pauseTimer); }
+  resumeTimer(id: string) { return this.changeTimer(id, resumeTimer); }
+  extendTimer(id: string, byMs: number) { return this.changeTimer(id, (t) => extendCountdown(t, byMs)); }
+
+  /** Stop a timer and credit focused minutes to its task. */
+  async stopTimer(id: string): Promise<{ timer: TimerSession; creditedMin: number }> {
+    const cur = await this.db.timers.get(id);
+    if (!cur) throw new Error("Timer not found");
+    const now = this.now();
+    const credited = cur.endedAt == null ? creditedMinutes(cur, now) : 0;
+    const timer = await this.changeTimer(id, stopTimer);
+    if (cur.endedAt == null && cur.taskId) {
+      const task = await this.getTask(cur.taskId);
+      if (task) {
+        const dev = await this.deviceId();
+        await this.write("tasks", touch({ ...task, actualMin: task.actualMin + credited, status: task.status === "active" ? ("pending" as const) : task.status }, now, dev));
+      }
+    }
+    return { timer, creditedMin: credited };
+  }
+
   // ---------- export ----------
 
   async exportJson(): Promise<string> {
-    const [tasks, categories, brainDump] = await Promise.all([this.db.tasks.toArray(), this.db.categories.toArray(), this.db.brainDump.toArray()]);
-    return JSON.stringify({ format: "horizon-export", version: 1, exportedAt: new Date(this.now()).toISOString(), tasks, categories, brainDump }, null, 2);
+    const [tasks, categories, brainDump, timers] = await Promise.all([this.db.tasks.toArray(), this.db.categories.toArray(), this.db.brainDump.toArray(), this.db.timers.toArray()]);
+    return JSON.stringify({ format: "horizon-export", version: 1, exportedAt: new Date(this.now()).toISOString(), tasks, categories, brainDump, timers }, null, 2);
   }
 
   async pendingOutbox(): Promise<number> {
@@ -220,7 +288,8 @@ export class Store {
   private async write(table: "tasks", row: Task): Promise<void>;
   private async write(table: "categories", row: Category): Promise<void>;
   private async write(table: "brainDump", row: BrainDumpItem): Promise<void>;
-  private async write(table: "tasks" | "categories" | "brainDump", row: Task | Category | BrainDumpItem): Promise<void> {
+  private async write(table: "timers", row: TimerSession): Promise<void>;
+  private async write(table: "tasks" | "categories" | "brainDump" | "timers", row: Task | Category | BrainDumpItem | TimerSession): Promise<void> {
     await this.db.transaction("rw", this.db.table(table), this.db.outbox, async () => {
       await this.db.table(table).put(row);
       await this.db.outbox.add({ table, rowId: row.id, version: row.version, at: row.updatedAt });

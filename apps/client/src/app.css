@@ -215,3 +215,44 @@ input[type="color"] { padding: 2px; width: 44px; }
 .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 12px; }
 .swatch { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--text-muted); }
 .swatch span { height: 56px; border-radius: var(--radius-s); box-shadow: var(--shadow); }
+
+/* ---------- focus ---------- */
+.focus__stage { position: relative; display: grid; place-items: center; min-height: min(70vh, 640px); }
+.focus__art { position: absolute; inset: 0; display: grid; place-items: center; opacity: .32; pointer-events: none; }
+.focus__art svg { width: min(720px, 100%); }
+.focus__center { position: relative; text-align: center; display: grid; justify-items: center; gap: 6px; padding: 24px; container-type: inline-size; width: min(640px, 100%); }
+.focus__label { margin: 0; color: var(--accent); font-size: 15px; }
+.focus__label.is-break { color: var(--state-progress); }
+.focus__time { margin: 0; display: flex; align-items: baseline; gap: 2cqi; font-family: var(--font-display); font-weight: 340; font-size: clamp(56px, 20cqi, 140px); line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.focus__time i { font-style: normal; color: var(--text-faint); font-size: .6em; }
+.focus__units { margin: 0; display: flex; gap: 12cqi; font-size: 12px; color: var(--text-muted); }
+.focus__task { margin: 8px 0 0; font-family: var(--font-display); font-size: 22px; }
+.focus__controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 8px 0 20px; }
+.focus__done { display: grid; gap: 10px; margin: 0 auto 16px; max-width: 640px; }
+.focus__done p { margin: 0; }
+.focus__deadline { max-width: 640px; margin: 0 auto; }
+.row-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.focus__setup { display: grid; gap: 16px; justify-items: start; }
+.focus__setup .field { width: min(520px, 100%); }
+.pomo-cfg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; width: min(620px, 100%); }
+@media (max-width: 560px) { .pomo-cfg { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.presets button { min-height: 40px; padding: 6px 14px; border-radius: var(--radius-pill); border: 1px solid var(--line-soft); background: transparent; cursor: pointer; }
+.presets button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn--big { min-height: 52px; padding: 10px 26px; font-size: 17px; }
+.hist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.hist li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 14px; align-items: center; padding: 10px 16px; border-radius: var(--radius-m); background: var(--surface); }
+@media (max-width: 560px) { .hist li { grid-template-columns: minmax(0, 1fr) auto; } }
+.num { font-variant-numeric: tabular-nums; }
+body.zen .rail, body.zen .tabbar, body.zen .fab, body.zen .mobile-timer { display: none; }
+body.zen .app { grid-template-columns: minmax(0, 1fr); }
+.focus--zen .focus__stage { min-height: 82vh; }
+.timer-pill { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 6px 14px; border: 0; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--state-progress) 16%, var(--surface)); color: var(--text); cursor: pointer; text-align: left; }
+.timer-pill.is-paused { background: var(--surface-2); }
+.timer-pill__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--state-progress); flex: none; animation: pulse 2s ease-in-out infinite; }
+.timer-pill.is-paused .timer-pill__dot { animation: none; background: var(--text-faint); }
+.timer-pill__task { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--text-muted); }
+@keyframes pulse { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .timer-pill__dot { animation: none; } }
+.mobile-timer { display: none; }
+@media (max-width: 860px) { .mobile-timer { display: block; margin-bottom: 12px; } .mobile-timer:empty { display: none; } }

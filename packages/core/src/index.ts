@@ -6,3 +6,4 @@ export * from "./recurrence.js";
 export * from "./model.js";
 export * from "./tasks.js";
 export * from "./quickadd.js";
+export * from "./timer.js";

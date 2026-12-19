@@ -1,10 +1,12 @@
 import Dexie, { type Table } from "dexie";
-import type { BrainDumpItem, Category, Task } from "@horizon/core";
+import type { BrainDumpItem, Category, Task, TimerRecord } from "@horizon/core";
+
+export type TimerSession = TimerRecord & { updatedAt: number; version: number; deviceId: string; deletedAt: number | null };
 
 /** One pending change waiting to be pushed to the cloud (Phase 8). */
 export interface OutboxEntry {
   seq?: number;
-  table: "tasks" | "categories" | "brainDump";
+  table: "tasks" | "categories" | "brainDump" | "timers";
   rowId: string;
   version: number;
   at: number;
@@ -19,6 +21,7 @@ export class HorizonDB extends Dexie {
   tasks!: Table<Task, string>;
   categories!: Table<Category, string>;
   brainDump!: Table<BrainDumpItem, string>;
+  timers!: Table<TimerSession, string>;
   outbox!: Table<OutboxEntry, number>;
   meta!: Table<MetaRow, string>;
 
@@ -30,6 +33,9 @@ export class HorizonDB extends Dexie {
       brainDump: "id, createdAt, deletedAt",
       outbox: "++seq, table, rowId",
       meta: "key",
+    });
+    this.version(2).stores({
+      timers: "id, taskId, createdAt, endedAt, deletedAt",
     });
   }
 }
