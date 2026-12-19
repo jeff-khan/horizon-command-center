@@ -1,0 +1,15 @@
+{
+  "name": "horizon-command-center",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Personal productivity command center for Android and Windows",
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "scripts": {
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck",
+    "build": "pnpm -r build",
+    "dev": "pnpm --filter @horizon/client dev"
+  },
+  "engines": { "node": ">=22" }
+}

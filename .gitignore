@@ -1,0 +1,61 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output
+dist/
+build/
+out/
+coverage/
+*.tsbuildinfo
+.vite/
+
+# Environment & secrets — never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+keystore.properties
+google-services.json
+GoogleService-Info.plist
+service-account*.json
+supabase/.temp/
+supabase/.branches/
+supabase/.env
+
+# Database dumps / user data
+*.sql.gz
+*.dump
+*.backup
+backups/
+exports/
+
+# Rust / Tauri
+target/
+apps/desktop/src-tauri/gen/
+apps/desktop/src-tauri/WixTools/
+
+# Android / Gradle / Capacitor
+.gradle/
+local.properties
+apps/android/android/app/build/
+apps/android/android/build/
+apps/android/android/.idea/
+apps/android/android/captures/
+*.apk
+*.aab
+*.iml
+
+# Editors & OS
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
+pnpm-debug.log*
