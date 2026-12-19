@@ -16,6 +16,12 @@ describe("formatting", () => {
     expect(splitDuration(1999)).toEqual({ days: 0, hours: 0, minutes: 0, seconds: 1 });
     expect(splitDuration(-5000)).toEqual({ days: 0, hours: 0, minutes: 0, seconds: 0 });
   });
+  it("ceil rounding for remaining time reaches zero only at the target", () => {
+    expect(splitDuration(4005, "ceil").seconds).toBe(5);
+    expect(splitDuration(4000, "ceil").seconds).toBe(4);
+    expect(splitDuration(1, "ceil").seconds).toBe(1);
+    expect(splitDuration(0, "ceil").seconds).toBe(0);
+  });
   it("handles >99 days", () => {
     expect(formatLong(120 * DAY)).toBe("120 Days : 00 Hours : 00 Minutes : 00 Seconds");
   });

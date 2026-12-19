@@ -1,0 +1,126 @@
+# Horizon — Personal Productivity Command Center
+
+Horizon is a personal operating system for time: tasks, deadlines, live countdowns, reminders, alarms and voice announcements, free-time planning and automatic re-planning, kept in sync between an **Android phone** and a **Windows PC**.
+
+It is built to answer, at any moment:
+
+1. What should I be doing right now?
+2. What is still pending?
+3. How much time remains for each task?
+4. Which deadlines are approaching?
+5. How much free time do I have, and what fits in it?
+6. What should I do next?
+
+> **Status: early development (Phase 1 of 10).** The sections below mark what is implemented and tested versus planned. Nothing is marked done until its underlying behaviour is tested — and device features (alarms, voice, phone↔PC sync) only after testing on real hardware.
+
+## Screenshots
+
+| Dark | Light (mobile) |
+| --- | --- |
+| ![Design system, dark theme](docs/screenshots/design-system-dark.png) | ![Design system, light theme on mobile](docs/screenshots/design-system-mobile-light.png) |
+
+*Phase 1 design-system page: live countdowns in every state, priority explanation, palette.*
+
+## Features
+
+| Area | Status |
+| --- | --- |
+| Timestamp-based countdown engine (Upcoming / Starting now / In progress / Overdue / Completed), `DD Days : HH Hours : MM Minutes : SS Seconds` | ✅ Implemented + unit-tested |
+| Shared one-timer clock, aligned to wall-clock seconds, resync on wake/focus, server clock offset | ✅ Implemented + unit-tested |
+| Deterministic importance / urgency / priority engine with plain-language explanations and manual override | ✅ Implemented + unit-tested |
+| Horizon design tokens (light/dark), countdown component (compact/large), reduced-motion support | ✅ Implemented, visually checked in browser |
+| Task management (fields, subtasks, dependencies, recurrence, quick add, brain dump, search) | 🔜 Phase 2 |
+| Stopwatch, timers, Pomodoro, Focus Mode | 🔜 Phase 3 |
+| Free-time detection, opportunity detector, "What should I do now?" | 🔜 Phase 4 |
+| Calendar (day/week/month/year/agenda), weekly routine + templates, time blocking, re-planning, carry-forward | 🔜 Phase 5 |
+| Per-task notifications, voice (TTS), alarms, snooze, escalation, quiet hours | 🔜 Phase 6 |
+| Android app (Capacitor) + widgets; Windows app (Tauri) + tray, Ctrl+K, mini-widget | 🔜 Phase 7 |
+| Cross-device real-time sync with offline support | 🔜 Phase 8 |
+| Analytics, briefings, habits, goals, export/restore, optional AI assistant | 🔜 Phase 9 |
+
+## Technology stack
+
+- **UI:** React 19, TypeScript, Vite
+- **Core logic:** pure TypeScript package (`packages/core`) — no UI, no network, fully unit-tested with Vitest
+- **Android:** Capacitor + a small custom Kotlin plugin for exact alarms, text-to-speech at fire time, boot re-scheduling and home-screen widgets
+- **Windows:** Tauri 2 (Rust) — tray process with a background reminder scheduler, Windows toasts and speech, global shortcuts, mini-widget window
+- **Backend:** Supabase — PostgreSQL with Row Level Security, Auth, Realtime, Edge Functions
+- **Local-first storage:** IndexedDB (Dexie) with an outbox for offline edits
+- **Push (cross-device wake):** Firebase Cloud Messaging, sent from a Supabase Edge Function
+
+## Architecture overview
+
+```
+horizon/
+├─ apps/
+│  ├─ client/        React UI shared by every platform (runs in a browser for development)
+│  ├─ android/       Capacitor shell + Kotlin alarm/voice/widget plugin        (Phase 7)
+│  └─ desktop/       Tauri shell: tray, scheduler, toasts, speech, Ctrl+K      (Phase 7)
+├─ packages/
+│  ├─ core/          Time, countdown, priority, scheduling, free-time engines
+│  ├─ ui/            Design tokens, shared clock hook, components
+│  └─ data/          Local store, sync engine, Supabase client                 (Phase 2)
+├─ supabase/         SQL migrations, RLS policies, Edge Functions              (Phase 2)
+└─ docs/             Architecture notes, platform limitations, screenshots
+```
+
+Key principles:
+
+- **One source of logic.** Priority, scheduling, free-time and countdown rules live once in `packages/core` and are reused by every screen and platform.
+- **Timestamps, not counters.** Every countdown is recomputed as `target − now` from stored UTC timestamps, so device sleep, backgrounding, restarts and clock changes cannot cause drift. One shared timer drives every countdown on screen.
+- **Alarms are owned by the OS.** Reminders are scheduled with Android `AlarmManager` and Windows toasts ahead of time; a browser timer is never relied on to fire an alarm while the app is closed. See [docs/architecture.md](docs/architecture.md) for platform limitations.
+- **User data vs. calculated values vs. AI suggestions** are kept separate in the data model, and nothing important (deadlines, fixed commitments) is changed without approval.
+
+## Installation
+
+Release builds (Android APK, Windows installer) will be published from GitHub Actions starting in Phase 7.
+
+## Development setup
+
+Requirements: Node.js 22+, pnpm 10+. Rust (stable) for the Windows app; Android Studio / Android SDK for the Android app (from Phase 7).
+
+```bash
+git clone https://github.com/<owner>/<repo>.git
+cd <repo>
+pnpm install
+pnpm dev          # starts the web client at http://localhost:5173
+pnpm test         # runs all unit tests
+pnpm typecheck    # strict TypeScript across all packages
+```
+
+## Build instructions
+
+```bash
+pnpm build                          # type-checks and builds the web client into apps/client/dist
+```
+
+Android and Windows build instructions will be added in Phase 7.
+
+## Environment variable configuration
+
+Copy `.env.example` to `.env.local` and fill in your own values. **Never commit real keys.**
+
+| Variable | Where it is used | Secret? |
+| --- | --- | --- |
+| `VITE_SUPABASE_URL` | Client | No (public, protected by RLS) |
+| `VITE_SUPABASE_ANON_KEY` | Client | No (public, protected by RLS) |
+| `SUPABASE_SERVICE_ROLE_KEY` | Edge Functions / CI only | **Yes** |
+| `FCM_SERVICE_ACCOUNT_JSON` | Push Edge Function only | **Yes** |
+| `AI_PROVIDER`, `AI_API_KEY` | Optional AI Edge Function only | **Yes** |
+
+## Roadmap
+
+1. ✱ Foundation and design system *(in progress)*
+2. Task management and database
+3. Countdown and time management (timers, Pomodoro, Focus Mode)
+4. Priority, free-time manager and recommendations
+5. Calendar, weekly routine, scheduling and re-planning
+6. Notifications, alarms and voice
+7. Android and Windows applications
+8. Cross-device synchronization
+9. Analytics, briefings, habits, goals, export, optional AI
+10. Testing, optimization and polish
+
+## License
+
+[MIT](LICENSE)

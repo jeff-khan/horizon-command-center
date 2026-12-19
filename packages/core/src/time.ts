@@ -18,9 +18,17 @@ export interface DurationParts {
   seconds: number;
 }
 
-/** Split a non-negative duration (ms) into whole D/H/M/S, flooring to the second. */
-export function splitDuration(ms: number): DurationParts {
-  const total = Math.max(0, Math.floor(ms / SECOND));
+/**
+ * How to turn a sub-second remainder into whole seconds.
+ * - `ceil` for time REMAINING: shows 00:00:00 only once the target is reached.
+ * - `floor` for time ELAPSED: a stopwatch shows 1 s only after a full second.
+ */
+export type Rounding = "floor" | "ceil";
+
+/** Split a non-negative duration (ms) into whole D/H/M/S. */
+export function splitDuration(ms: number, rounding: Rounding = "floor"): DurationParts {
+  const secs = ms / SECOND;
+  const total = Math.max(0, rounding === "ceil" ? Math.ceil(secs - 1e-9) : Math.floor(secs));
   return {
     days: Math.floor(total / 86400),
     hours: Math.floor((total % 86400) / 3600),
@@ -32,20 +40,20 @@ export function splitDuration(ms: number): DurationParts {
 const pad = (n: number) => String(n).padStart(2, "0");
 
 /** `02 Days : 05 Hours : 34 Minutes : 18 Seconds` — always all four units. */
-export function formatLong(ms: number): string {
-  const p = splitDuration(ms);
+export function formatLong(ms: number, rounding: Rounding = "floor"): string {
+  const p = splitDuration(ms, rounding);
   return `${pad(p.days)} Days : ${pad(p.hours)} Hours : ${pad(p.minutes)} Minutes : ${pad(p.seconds)} Seconds`;
 }
 
 /** Compact variant `02d 05:34:18` — still shows days and seconds. */
-export function formatCompact(ms: number): string {
-  const p = splitDuration(ms);
+export function formatCompact(ms: number, rounding: Rounding = "floor"): string {
+  const p = splitDuration(ms, rounding);
   return `${pad(p.days)}d ${pad(p.hours)}:${pad(p.minutes)}:${pad(p.seconds)}`;
 }
 
 /** Screen-reader phrasing, e.g. "2 days, 5 hours, 34 minutes". Seconds omitted unless < 1 minute. */
-export function formatSpoken(ms: number): string {
-  const p = splitDuration(ms);
+export function formatSpoken(ms: number, rounding: Rounding = "floor"): string {
+  const p = splitDuration(ms, rounding);
   const parts: string[] = [];
   const add = (n: number, unit: string) => {
     if (n > 0) parts.push(`${n} ${unit}${n === 1 ? "" : "s"}`);
