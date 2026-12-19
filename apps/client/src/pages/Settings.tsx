@@ -57,6 +57,19 @@ export function SettingsPage() {
             <button aria-pressed={prefs.countdownSize === "compact"} onClick={() => setPrefs({ countdownSize: "compact" })}>Compact</button>
           </div>
         </div>
+        <div className="set-row">
+          <span>My day runs from</span>
+          <span className="inline">
+            <input type="time" aria-label="Day starts" value={`${String(Math.floor(prefs.dayStartMin / 60)).padStart(2, "0")}:${String(prefs.dayStartMin % 60).padStart(2, "0")}`} onChange={(e) => { const [h, m] = e.target.value.split(":").map(Number); if (h != null && m != null) setPrefs({ dayStartMin: h * 60 + m }); }} />
+            to
+            <input type="time" aria-label="Day ends" value={`${String(Math.floor(prefs.dayEndMin / 60) % 24).padStart(2, "0")}:${String(prefs.dayEndMin % 60).padStart(2, "0")}`} onChange={(e) => { const [h, m] = e.target.value.split(":").map(Number); if (h != null && m != null) { const v = h * 60 + m; setPrefs({ dayEndMin: v <= prefs.dayStartMin ? v + 1440 : v }); } }} />
+          </span>
+        </div>
+        <p className="hint">Free time and suggestions only use these hours, which protects your sleep.</p>
+        <div className="set-row">
+          <span>Default deadline safety buffer</span>
+          <label className="inline"><input type="number" min={0} max={1440} value={prefs.defaultBufferMin} onChange={(e) => setPrefs({ defaultBufferMin: Math.max(0, Number(e.target.value) || 0) })} aria-label="Default buffer minutes" /> min before</label>
+        </div>
         <div className="set-row"><span>Time zone</span><span className="muted">{tz} (from this device)</span></div>
       </section>
 

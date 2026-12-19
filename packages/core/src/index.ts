@@ -7,3 +7,5 @@ export * from "./model.js";
 export * from "./tasks.js";
 export * from "./quickadd.js";
 export * from "./timer.js";
+export * from "./schedule.js";
+export * from "./recommend.js";

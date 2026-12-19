@@ -43,3 +43,12 @@ Countdowns re-render every second from the shared clock. Lists (overdue, active,
 - Start, pause and resume are aligned to whole seconds so displayed seconds change exactly on the shared clock's tick.
 - Only one timer runs at a time. Stopping credits focused minutes (work phases only, for Pomodoro) to the linked task's actual time.
 - In this phase, chimes play only while the app is open. Alerts while the app is closed come from native notifications in Phase 6.
+
+## Free time and recommendations
+
+- `packages/core/src/schedule.ts` turns tasks that have a start time into busy intervals, merges them, and cuts free slots out of the day window (Settings → day hours, default 7:00 AM–11:00 PM). The first slot starts at the current second.
+- Deadline safety: each task has a buffer (its own, or the Settings default). `deadlineRisk` compares the work still left with the free time before `deadline − buffer` and reports `safe`, `tight`, `at-risk` or `impossible`. Badges and the editor show this; nothing changes a deadline on its own.
+- `workloadCheck` flags days where the planned work is more than the free time.
+- `packages/core/src/recommend.ts` ranks open tasks for a gap. A task is only suggested if its remaining estimate fits (with a short margin). Otherwise it can appear as a clearly marked *partial* session. Tasks that are blocked, already active, or scheduled for later are skipped. Each suggestion carries a plain-English reason.
+- "Schedule for later" places the task at the start of the next free gap that fits it, never at the current time. "Not today", "Snooze" and "Save for later" are stored per day in local storage, so they reset tomorrow.
+- Routine blocks and calendar events join the busy time in Phase 5.

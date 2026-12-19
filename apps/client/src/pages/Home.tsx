@@ -1,7 +1,8 @@
 import { useMemo } from "react";
-import { filterTasks, isOpen, isOverdue, priorityOf, toZoned } from "@horizon/core";
+import { filterTasks, isOpen, isOverdue, toZoned } from "@horizon/core";
 import { Countdown, Orbit, useNow } from "@horizon/ui";
 import { TaskRow } from "../components/TaskRow.js";
+import { WhatNow } from "../components/WhatNow.js";
 import { openTasks } from "../lib/commands.js";
 import { dayBounds, fmtWhen, greeting, tz } from "../lib/format.js";
 import { go } from "../lib/router.js";
@@ -27,8 +28,7 @@ export function HomePage({ onOpen, onQuickAdd }: { onOpen: (id: string) => void;
     const doneToday = tasks.filter((x) => x.completedAt != null && x.completedAt >= b.start && x.completedAt < b.end);
     const dueToday = tasks.filter((x) => x.deadlineAt != null && x.deadlineAt >= b.start && x.deadlineAt < b.end);
     const dueTodayDone = dueToday.filter((x) => x.status === "done").length;
-    const top = ranked.find((r) => r.task.id !== active?.id && !r.priority.reasons.some((s) => s.includes("blocked")));
-    return { open, ranked, overdue, upcoming, active, doneToday, dueToday, dueTodayDone, top };
+    return { open, ranked, overdue, upcoming, active, doneToday, dueToday, dueTodayDone };
   }, [tasks, key]);
 
   const z = toZoned(now, tz);
@@ -92,24 +92,16 @@ export function HomePage({ onOpen, onQuickAdd }: { onOpen: (id: string) => void;
         </section>
       )}
 
-      {(v.active || v.top) && (
-        <section className="now">
-          {v.active && (
-            <article className="card">
-              <p className="eyebrow-s">Active now</p>
-              <h2 className="h3"><button className="linklike" onClick={() => onOpen(v.active!.id)}>{v.active.title}</button></h2>
-              <Countdown item={{ kind: "deadline", startAt: v.active.startAt, endAt: v.active.deadlineAt }} size="compact" />
-            </article>
-          )}
-          {v.top && (
-            <article className="card">
-              <p className="eyebrow-s">Highest priority</p>
-              <h2 className="h3"><button className="linklike" onClick={() => onOpen(v.top!.task.id)}>{v.top.task.title}</button></h2>
-              <p className="muted small">{priorityOf(v.top.task, tasks, now).explanation}</p>
-            </article>
-          )}
-        </section>
-      )}
+      <section className="now">
+        {v.active && (
+          <article className="card">
+            <p className="eyebrow-s">Active now</p>
+            <h2 className="h3"><button className="linklike" onClick={() => onOpen(v.active!.id)}>{v.active.title}</button></h2>
+            <Countdown item={{ kind: "deadline", startAt: v.active.startAt, endAt: v.active.deadlineAt }} size="compact" />
+          </article>
+        )}
+        {tasks.length > 0 && <WhatNow />}
+      </section>
 
       {v.overdue.length > 0 && (
         <section>

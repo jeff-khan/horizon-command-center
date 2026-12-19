@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   IMPORTANCE_LABEL,
+  deadlineRisk,
   describeRule,
   newId,
   priorityOf,
@@ -11,6 +12,7 @@ import {
 } from "@horizon/core";
 import { Countdown, appClock } from "@horizon/ui";
 import { fromInputValue, toInputValue } from "../lib/format.js";
+import { bufferFor } from "../lib/planning.js";
 import { useCategories, useStore, useTasks } from "../lib/store.js";
 import { Icon } from "./Icon.js";
 import { toast } from "./Toast.js";
@@ -108,6 +110,16 @@ export function TaskEditor({ taskId, onClose }: { taskId: string | null; onClose
           <p className="why">
             <span className={`pill pill--${prio.level}`}>{prio.level}</span> {prio.explanation}
           </p>
+          {(() => {
+            const r = deadlineRisk(d, appClock.now(), bufferFor(cats)(d));
+            if (r.level === "none") return null;
+            return (
+              <p className="why">
+                <span className={`risk risk--${r.level}`}>{r.level.replace("-", " ")}</span> {r.message}
+                {r.targetFinishAt && r.level !== "overdue" && <> Aim to finish by {new Intl.DateTimeFormat(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" }).format(r.targetFinishAt)}; the real deadline stays as set.</>}
+              </p>
+            );
+          })()}
 
           <div className="row2">
             <label className="field">

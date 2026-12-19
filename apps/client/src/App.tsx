@@ -11,6 +11,7 @@ import { CompletedPage } from "./pages/Completed.js";
 import { DeadlinesPage } from "./pages/Deadlines.js";
 import { DesignPage } from "./pages/Design.js";
 import { FocusPage } from "./pages/Focus.js";
+import { FreeTimePage } from "./pages/FreeTime.js";
 import { HomePage } from "./pages/Home.js";
 import { PlaceholderPage } from "./pages/Placeholder.js";
 import { SettingsPage } from "./pages/Settings.js";
@@ -57,6 +58,7 @@ function Main() {
       case "completed": return <CompletedPage onOpen={setEditing} />;
       case "brain-dump": return <BrainDumpPage onOpen={setEditing} />;
       case "focus": return <FocusPage />;
+      case "free-time": return <FreeTimePage onOpen={setEditing} />;
       case "settings": return <SettingsPage />;
       case "design": return <DesignPage />;
       default: return <PlaceholderPage route={route} />;

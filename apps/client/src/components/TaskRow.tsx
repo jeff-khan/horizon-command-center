@@ -1,5 +1,6 @@
-import { blockers, subtaskProgress, type Category, type PriorityResult, type Task } from "@horizon/core";
-import { Countdown } from "@horizon/ui";
+import { blockers, deadlineRisk, subtaskProgress, type Category, type PriorityResult, type Task } from "@horizon/core";
+import { Countdown, appClock } from "@horizon/ui";
+import { bufferFor } from "../lib/planning.js";
 import { useStore } from "../lib/store.js";
 import { Icon } from "./Icon.js";
 import { toast } from "./Toast.js";
@@ -10,6 +11,7 @@ export function TaskRow({ task, priority, all, cats, onOpen }: { task: Task; pri
   const blocked = blockers(task, all);
   const sp = subtaskProgress(task);
   const done = task.status === "done";
+  const risk = !done && task.deadlineAt != null ? deadlineRisk(task, appClock.now(), bufferFor(cats)(task)) : null;
   const toggle = async () => {
     if (done) {
       await store.reopen(task.id);
@@ -37,6 +39,7 @@ export function TaskRow({ task, priority, all, cats, onOpen }: { task: Task; pri
           {task.recurrence && <Icon name="repeat" size={14} label="Repeats" />}
           {task.estimateMin ? <span>~{task.estimateMin} min</span> : null}
           {blocked.length > 0 && <span className="muted">blocked</span>}
+          {risk && (risk.level === "at-risk" || risk.level === "start-soon") && <span className={`risk risk--${risk.level}`} title={risk.message}>{risk.level === "at-risk" ? "at risk" : "start soon"}</span>}
         </span>
       </button>
       {(task.deadlineAt || task.startAt) && (

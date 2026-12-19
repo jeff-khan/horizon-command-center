@@ -11,13 +11,17 @@ It is built to answer, at any moment:
 5. How much free time do I have, and what fits in it?
 6. What should I do next?
 
-> **Status: early development (Phases 1–3 of 10 complete).** The sections below mark what is implemented and tested versus planned. Nothing is marked done until its underlying behaviour is tested — and device features (alarms, voice, phone↔PC sync) only after testing on real hardware.
+> **Status: early development (Phases 1–4 of 10 complete).** The sections below mark what is implemented and tested versus planned. Nothing is marked done until its underlying behaviour is tested — and device features (alarms, voice, phone↔PC sync) only after testing on real hardware.
 
 ## Screenshots
 
 | Command center | Focus | Deadline radar | Mobile |
 | --- | --- | --- | --- |
 | ![Home command center](docs/screenshots/home.png) | ![Focus mode](docs/screenshots/focus.png) | ![Deadline radar](docs/screenshots/deadlines.png) | ![Home on mobile](docs/screenshots/home-mobile.png) |
+
+| What should I do now? | Free time |
+| --- | --- |
+| ![What should I do now](docs/screenshots/what-now.png) | ![Free time](docs/screenshots/free-time.png) |
 
 | Design system, light | Design system, dark |
 | --- | --- |
@@ -36,7 +40,8 @@ It is built to answer, at any moment:
 | Local-first storage in IndexedDB with an outbox ready for sync | ✅ Implemented + tested |
 | Supabase schema: 16 tables, Row Level Security on every table, server-side versioning | ✅ Implemented + tested on PostgreSQL 16 |
 | Focus Mode: Pomodoro (custom intervals), countdown, stopwatch, pause/resume, +5 min, distraction-free, session history; focused minutes added to the task; running timer shown on every page | ✅ Implemented + tested (incl. simulated sleep and reload) |
-| Free-time detection, opportunity detector, "What should I do now?" | 🔜 Phase 4 |
+| Free time: busy/free slots from scheduled tasks inside your day hours, gaps you can use right now, deadline safety buffer and risk warnings, overload check | ✅ Implemented + tested |
+| "What should I do now?": ranked suggestions that only include tasks that fit the gap (or a clearly marked partial session), with Start now, Schedule for later (next free gap), Save for later, Snooze and Not today | ✅ Implemented + browser-tested |
 | Calendar (day/week/month/year/agenda), weekly routine + templates, time blocking, re-planning, carry-forward | 🔜 Phase 5 |
 | Reminders actually firing: notifications, voice (TTS), alarms, snooze, escalation, quiet hours | 🔜 Phase 6 |
 | Android app (Capacitor) + widgets; Windows app (Tauri) + tray, mini-widget | 🔜 Phase 7 |
@@ -138,7 +143,7 @@ Copy `.env.example` to `.env.local` and fill in your own values. **Never commit 
 1. ✅ Foundation and design system
 2. ✅ Task management and database (cloud sync itself lands in Phase 8)
 3. ✅ Countdown and time management (timers, Pomodoro, Focus Mode)
-4. Priority, free-time manager and recommendations
+4. ✅ Priority, free-time manager and recommendations
 5. Calendar, weekly routine, scheduling and re-planning
 6. Notifications, alarms and voice
 7. Android and Windows applications

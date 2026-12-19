@@ -3,8 +3,13 @@ import { useEffect, useState } from "react";
 export interface Prefs {
   theme: "light" | "dark";
   countdownSize: "compact" | "large";
+  /** Usable day, minutes after midnight. */
+  dayStartMin: number;
+  dayEndMin: number;
+  /** Default safety buffer before deadlines (minutes), when a category has none. */
+  defaultBufferMin: number;
 }
-const DEFAULTS: Prefs = { theme: "light", countdownSize: "large" };
+const DEFAULTS: Prefs = { theme: "light", countdownSize: "large", dayStartMin: 7 * 60, dayEndMin: 23 * 60, defaultBufferMin: 60 };
 const KEY = "hz-prefs";
 
 function load(): Prefs {
@@ -26,6 +31,10 @@ export function setPrefs(p: Partial<Prefs>) {
     /* ignore */
   }
   listeners.forEach((l) => l());
+}
+
+export function getPrefs(): Prefs {
+  return current;
 }
 
 export function usePrefs(): Prefs {
