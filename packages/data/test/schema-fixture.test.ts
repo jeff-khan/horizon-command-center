@@ -37,6 +37,10 @@ it("the rows the app sends match the checked-in fixture", async () => {
     await s.editOccurrence(b.id, clock + 86400_000, { title: "Gym (late)" });
     const tm = await s.startTimer("pomodoro", { taskId: t.id, pomodoro: { workMin: 25, shortBreakMin: 5, longBreakMin: 15, roundsBeforeLong: 4 } });
     await s.stopTimer(tm.id);
+    const subj = await s.saveSubject({ name: "Physics" });
+    const st = await s.startTimer("stopwatch", { subjectId: subj.id });
+    await s.stopTimer(st.id);
+    await s.savePlan({ onDate: "2026-12-21", subjectId: subj.id, title: "Problem set 3", plannedMin: 60 });
     const h = await s.saveHabit({ name: "Read", schedule: { kind: "days", days: [1, 3] } });
     await s.setHabitDone(h.id, "2026-12-21", true);
     await s.saveGoal({ title: "Pass finals", targetDate: "2027-01-20", why: "scholarship", milestones: [{ id: "m1", title: "Notes", done: false, taskId: t.id }] });

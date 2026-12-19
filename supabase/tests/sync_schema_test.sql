@@ -26,7 +26,7 @@ declare
   t text; r jsonb; cols text;
 begin
   foreach t in array array['categories', 'tasks', 'brain_dump_items', 'routine_templates', 'routine_activities',
-    'routine_assignments', 'time_blocks', 'timer_sessions', 'habits', 'habit_logs', 'goals'] loop
+    'routine_assignments', 'time_blocks', 'subjects', 'timer_sessions', 'habits', 'habit_logs', 'goals', 'study_plans'] loop
     for r in select value from fixture, jsonb_array_elements(fixture.j -> t) order by (value ? 'series_id' and value->>'series_id' is not null) loop
       select string_agg(quote_ident(k), ', ') into cols from jsonb_object_keys(r) k;
       execute format('insert into public.%I (%s) select %s from jsonb_populate_record(null::public.%I, $1)', t, cols, cols, t) using r;

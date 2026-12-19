@@ -15,3 +15,4 @@ export * from "./replan.js";
 export * from "./reminders.js";
 export * from "./habits.js";
 export * from "./analytics.js";
+export * from "./study.js";

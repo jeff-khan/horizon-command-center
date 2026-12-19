@@ -61,6 +61,9 @@ It is built to answer, at any moment:
 | Analytics (7/14/30 days): tasks done, on-time rate, focus time, active days, completions and focus per day (chart or table), time by category, planned vs actual, often-postponed tasks | ✅ Implemented + browser-tested |
 | "Your day" briefing on Home, with Read it to me | ✅ Implemented + browser-tested |
 | Export tasks as CSV, full JSON backup, restore with preview (adds and updates, never deletes) | ✅ Implemented + tested |
+| Study tracker: subjects with a one-tap stopwatch (keeps counting with the app closed), breaks, daily goal ring, today's sessions, add forgotten time; stats for today / week / month, daily average, goal streak, best day, per-day chart, time per subject, monthly study calendar; day planner with planned vs studied time | ✅ Implemented + browser-tested |
+| Study groups: create or join with an 8-letter code, rankings for today and this week, who's studying right now. Mates see only your name and totals | ✅ Implemented + tested against PostgreSQL/PostgREST (privacy rules included); 🧪 needs your Supabase project |
+| Remote desktop and live screen view from the phone | 🔗 Built in Horizon Link; Horizon's Devices page has an "Open remote desktop" button |
 | Optional AI assistant | ⏸️ Not built here; the voice assistant lives in the separate Horizon Link project |
 
 Pages marked 🔜 show an honest placeholder in the app until their phase lands.

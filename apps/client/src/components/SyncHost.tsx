@@ -4,6 +4,7 @@ import { SyncEngine } from "@horizon/data";
 import { appClock } from "@horizon/ui";
 import { useStore } from "../lib/store.js";
 import { supabase, supabaseTransport, useSyncLoop, useSyncState } from "../lib/sync.js";
+import { useStudyStatusPublisher } from "../lib/study.js";
 
 let current: SyncEngine | null = null;
 /** The running engine, for the Devices page (conflicts, failures). */
@@ -19,5 +20,6 @@ export function SyncHost() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [store, cfg, session?.user.id]);
   useSyncLoop(() => current, () => store.deviceId(), outbox);
+  useStudyStatusPublisher();
   return null;
 }

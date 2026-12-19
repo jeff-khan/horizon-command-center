@@ -7,13 +7,13 @@ export interface Bar { key: string; label: string; value: number; note?: string 
  * highest bar and the last bar, hover/focus tooltip on every bar, and a
  * table view for screen readers and anyone who wants the numbers.
  */
-export function BarChart({ title, bars, unit, format = (v) => String(v) }: { title: string; bars: Bar[]; unit: string; format?: (v: number) => string }) {
+export function BarChart({ title, bars, unit, format = (v) => String(v), tickStep }: { title: string; bars: Bar[]; unit: string; format?: (v: number) => string; tickStep?: (max: number) => number }) {
   const id = useId();
   const [table, setTable] = useState(false);
   const [hover, setHover] = useState<number | null>(null);
   const max = Math.max(1, ...bars.map((b) => b.value));
   const top = bars.reduce((m, b, i) => (b.value > (bars[m]?.value ?? -1) ? i : m), 0);
-  const ticks = niceTicks(max);
+  const ticks = niceTicks(max, tickStep?.(max));
   const scale = ticks[ticks.length - 1]!;
   const total = bars.reduce((n, b) => n + b.value, 0);
 
@@ -66,10 +66,10 @@ export function BarChart({ title, bars, unit, format = (v) => String(v) }: { tit
   );
 }
 
-function niceTicks(max: number): number[] {
+function niceTicks(max: number, fixed?: number): number[] {
   const raw = max / 3;
   const pow = 10 ** Math.floor(Math.log10(raw));
-  const step = [1, 2, 5, 10].map((m) => m * pow).find((s) => s >= raw) ?? raw;
+  const step = fixed ?? [1, 2, 5, 10].map((m) => m * pow).find((s) => s >= raw) ?? raw;
   const st = Math.max(1, step);
   const out: number[] = [];
   for (let v = 0; v < max + st; v += st) { out.push(v); if (v >= max) break; }

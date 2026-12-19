@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 
 export type Route =
-  | "home" | "tasks" | "today" | "calendar" | "routine" | "week" | "deadlines" | "free-time" | "focus" | "habits"
+  | "home" | "tasks" | "today" | "calendar" | "routine" | "week" | "deadlines" | "free-time" | "focus" | "study" | "habits"
   | "analytics" | "completed" | "brain-dump" | "notifications" | "settings" | "devices" | "design" | "mini";
 
-export const ROUTES: Route[] = ["home", "tasks", "today", "calendar", "routine", "week", "deadlines", "free-time", "focus", "habits", "analytics", "completed", "brain-dump", "notifications", "settings", "devices", "design", "mini"];
+export const ROUTES: Route[] = ["home", "tasks", "today", "calendar", "routine", "week", "deadlines", "free-time", "focus", "study", "habits", "analytics", "completed", "brain-dump", "notifications", "settings", "devices", "design", "mini"];
 
 function read(): Route {
   const h = location.hash.replace(/^#/, "") as Route;

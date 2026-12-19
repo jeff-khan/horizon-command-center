@@ -8,7 +8,7 @@ import type { SyncTable } from "../db.js";
 /** Tables that sync, in push order (parents before children, for foreign keys). */
 export const SYNC_TABLES = [
   "categories", "tasks", "brainDump", "routineTemplates", "routineActivities", "routineAssignments",
-  "blocks", "timers", "habits", "habitLogs", "goals",
+  "blocks", "subjects", "timers", "habits", "habitLogs", "goals", "studyPlans",
 ] as const satisfies readonly SyncTable[];
 export type SyncedTable = (typeof SYNC_TABLES)[number];
 
@@ -24,6 +24,8 @@ export const SERVER_TABLE: Record<SyncedTable, string> = {
   habits: "habits",
   habitLogs: "habit_logs",
   goals: "goals",
+  subjects: "subjects",
+  studyPlans: "study_plans",
 };
 
 /** Timestamp fields that don't end in "At". */

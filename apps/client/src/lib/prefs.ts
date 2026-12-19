@@ -19,12 +19,17 @@ export interface Prefs {
   /** Announce routine activities that have no reminder of their own. */
   routineReminder: { enabled: boolean; offsetMin: number; mode: "notify" | "voice" | "alarm"; fixedOnly: boolean };
   voice: { voiceURI: string | null; rate: number };
+  /** Study tracker: daily goal in minutes, and the name shown to study-group mates. */
+  studyGoalMin: number;
+  studyName: string;
 }
 const DEFAULTS: Prefs = { theme: "light", countdownSize: "large", dayStartMin: 7 * 60, dayEndMin: 23 * 60, defaultBufferMin: 60, weekStartsOn: 1, calendarView: "week",
   quiet: { enabled: true, startMin: 23 * 60, endMin: 7 * 60 },
   defaultReminder: { enabled: true, offsetMin: 15, mode: "notify" },
   routineReminder: { enabled: false, offsetMin: 5, mode: "notify", fixedOnly: true },
   voice: { voiceURI: null, rate: 1 },
+  studyGoalMin: 180,
+  studyName: "",
 };
 const KEY = "hz-prefs";
 

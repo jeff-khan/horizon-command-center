@@ -206,11 +206,31 @@ function SignedIn() {
         <p className="muted small">This is the {PLATFORM_LABEL[platform].toLowerCase()}.</p>
       </section>
 
+      <RemoteDesktop />
+
       <section className="card">
         <h2 className="h3">What syncs</h2>
         <p className="small">Tasks, categories, brain dump, calendar blocks, weekly routine, focus sessions, habits and goals. Settings such as theme, quiet hours and voice stay per device, and so do reminder snoozes. Alarms are scheduled on each device from the synced tasks.</p>
         <div className="row-btns"><button className="btn btn--ghost" onClick={() => void signOut()}>Sign out</button></div>
       </section>
     </>
+  );
+}
+
+/** Remote desktop and live screen view are part of Horizon Link (the PC companion and phone app). */
+const LINK_PC = "http://127.0.0.1:47800/";
+const LINK_PHONE = "horizonlink://remote";
+
+function RemoteDesktop() {
+  const onPhone = platform === "android" || /Android/.test(navigator.userAgent);
+  return (
+    <section className="card">
+      <h2 className="h3">Remote desktop</h2>
+      <p className="small">Control your PC from your phone and see its screen live. This runs in Horizon Link, the companion app on your PC and phone, over your home Wi-Fi.</p>
+      <div className="row-btns">
+        <a className="btn" href={onPhone ? LINK_PHONE : LINK_PC} target={onPhone ? undefined : "_blank"} rel="noreferrer"><Icon name="devices" size={16} /> Open remote desktop</a>
+      </div>
+      <p className="muted small">Needs Horizon Link installed and paired. If nothing opens, start Horizon Link first.</p>
+    </section>
   );
 }

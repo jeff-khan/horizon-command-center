@@ -82,3 +82,39 @@ describe.skipIf(!PGRST || !SECRET)("sync through the Supabase client and real Po
     expect((await stranger.sb.from("tasks").select("id")).data).toEqual([]);
   }, 30_000);
 });
+
+describe.skipIf(!PGRST || !SECRET)("study groups through PostgREST", () => {
+  let proxy: http.Server;
+  let base = "";
+  beforeAll(async () => {
+    proxy = http.createServer((req, res) => {
+      const u = new URL(PGRST!);
+      const p = http.request({ host: u.hostname, port: u.port, path: req.url!.replace(/^\/rest\/v1/, ""), method: req.method, headers: req.headers }, (r) => { res.writeHead(r.statusCode!, r.headers); r.pipe(res); });
+      req.pipe(p);
+    });
+    await new Promise<void>((ok) => proxy.listen(0, ok));
+    base = `http://127.0.0.1:${(proxy.address() as { port: number }).port}`;
+  });
+  afterAll(() => proxy?.close());
+  const as = (user: string) => createClient(base, jwt({ role: "anon" }), { accessToken: async () => jwt({ role: "authenticated", sub: user }) });
+
+  it("create, join by code, see totals and live status, leave", async () => {
+    const me = as(ME), other = as(OTHER);
+    const g = await me.rpc("hz_create_group", { group_name: "Finals crew", display_name: "Jim" });
+    expect(g.error).toBeNull();
+    const code = (g.data as { invite_code: string }).invite_code;
+    await me.from("study_status").upsert({ user_id: ME, today_date: "2026-12-21", today_ms: 5400000, week_start: "2026-12-21", week_ms: 5400000, studying_since: new Date().toISOString() });
+    expect((await other.from("study_status").select("*").eq("user_id", ME)).data).toEqual([]);
+    const bad = await other.rpc("hz_join_group", { code: "ZZZZZZZZ", display_name: "Ana" });
+    expect(bad.error?.code).toBe("P0002");
+    const j = await other.rpc("hz_join_group", { code: code.toLowerCase(), display_name: "Ana" });
+    expect(j.error).toBeNull();
+    const seen = await other.from("study_status").select("today_ms,studying_since").eq("user_id", ME).single();
+    expect(seen.data?.today_ms).toBe(5400000);
+    expect(seen.data?.studying_since).not.toBeNull();
+    expect((await other.from("study_group_members").select("display_name").eq("group_id", (g.data as { id: string }).id)).data?.map((m) => m.display_name).sort()).toEqual(["Ana", "Jim"]);
+    expect((await other.from("tasks").select("id")).data).toEqual([]);
+    await other.from("study_group_members").delete().eq("user_id", OTHER).eq("group_id", (g.data as { id: string }).id);
+    expect((await other.from("study_status").select("*").eq("user_id", ME)).data).toEqual([]);
+  });
+});

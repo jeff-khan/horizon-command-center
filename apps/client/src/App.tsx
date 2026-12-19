@@ -9,6 +9,7 @@ import { useLinkPublisher } from "./lib/link.js";
 import { usePrefs } from "./lib/prefs.js";
 import { useRoute } from "./lib/router.js";
 import { HabitsPage } from "./pages/Habits.js";
+import { StudyPage } from "./pages/Study.js";
 import { DevicesPage } from "./pages/Devices.js";
 import { SyncHost } from "./components/SyncHost.js";
 import { AnalyticsPage } from "./pages/Analytics.js";
@@ -87,6 +88,7 @@ function Main() {
       case "routine": return <RoutinePage />;
       case "week": return <WeekPage onOpen={setEditing} />;
       case "habits": return <HabitsPage />;
+      case "study": return <StudyPage />;
       case "devices": return <DevicesPage />;
       case "analytics": return <AnalyticsPage onOpen={setEditing} />;
       case "free-time": return <FreeTimePage onOpen={setEditing} />;

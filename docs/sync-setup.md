@@ -9,7 +9,8 @@ Supabase's free plan. No card is needed and nothing here costs money.
 1. Sign up at [supabase.com](https://supabase.com) and create a new project on the **Free** plan. Pick the region closest to you.
 2. Open **SQL Editor** → **New query**. Paste the whole of
    `supabase/migrations/20261219000000_initial_schema.sql` from this repository and press **Run**.
-3. Do the same with `supabase/migrations/20261219020000_sync_alignment.sql`.
+3. Do the same with `supabase/migrations/20261219020000_sync_alignment.sql`, and then
+   `supabase/migrations/20261219030000_study_tracker.sql` (study subjects, planner and study groups).
 4. Open **Project Settings → API Keys** (or **API**). Copy:
    - the **Project URL** (looks like `https://abcdefgh.supabase.co`), and
    - the **anon public** key, or the **publishable** key (`sb_publishable_…`).
@@ -47,7 +48,7 @@ both devices created are combined into one set, and tasks move with them.
 - **A change the server refuses** (for example, it breaks a rule) is set aside and
   listed on the Devices page; everything else keeps syncing.
 - **What syncs:** tasks, categories, brain dump, calendar blocks, weekly routine,
-  focus sessions, habits and goals. Settings (theme, quiet hours, voice) and
+  focus sessions, habits, goals, study subjects and study plans. Settings (theme, quiet hours, voice) and
   reminder snoozes stay on each device. Alarms are scheduled on each device from
   the synced tasks, so a task added on the PC rings on the phone once the phone
   has synced.

@@ -91,3 +91,10 @@ Countdowns re-render every second from the shared clock. Lists (overdue, active,
   - Errors: offline or server trouble keeps the queue (retry with backoff 15 s → 5 min); a change the server refuses is set aside in `sync.failures` so the rest can sync.
 - `apps/client/src/lib/sync.ts`: the Supabase transport, sign-in, Realtime "something changed" pokes, and the loop (on start, two seconds after edits, every minute, on focus, on reconnect). The project URL and public key are entered on the Devices page (stored in localStorage) or set at build time; secret / service_role keys are refused.
 - Tests: `packages/data/test/sync.test.ts` (two devices and a fake server with the database's rules), `packages/data/test/schema-fixture.test.ts` + `supabase/tests/sync_schema_test.sql` (every row the app sends is accepted by the real schema), `apps/client/test/sync.integration.test.ts` (real Supabase client → PostgREST → PostgreSQL with RLS).
+
+## Study tracker
+
+- `packages/core/src/study.ts`: subjects and plans, `studySegments` (study sessions split at local midnight; time is shared across days in proportion to clock time, since pauses aren't timestamped), `studyByDay`, `studyStats` (today / week / month, 7-day average, goal and study streaks, best day), `heatLevel`, and `ranking` (live time added for members studying right now; ties share a rank).
+- A study session is a normal timer with a `subjectId`, so it keeps counting with the app closed, shows in the timer pill, and syncs.
+- Groups (`supabase/migrations/20261219030000_study_tracker.sql`): `study_groups`, `study_group_members`, `study_status`. Joining only works through `hz_join_group(code)`; members can read each other's `study_status` (totals and "studying since") and nothing else. `supabase/tests/groups_test.sql` checks outsiders, members, leaving and tampering.
+- Not possible here: blocking other apps on the phone while studying (a web/Capacitor app can't lock the phone). Horizon's Focus mode and the alarm screen are the substitute.

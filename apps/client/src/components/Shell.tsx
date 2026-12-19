@@ -13,6 +13,7 @@ export const NAV: { route: Route; label: string; mobile?: boolean }[] = [
   { route: "deadlines", label: "Deadlines", mobile: true },
   { route: "free-time", label: "Free time" },
   { route: "focus", label: "Focus" },
+  { route: "study", label: "Study" },
   { route: "habits", label: "Habits" },
   { route: "analytics", label: "Analytics" },
   { route: "completed", label: "Completed" },

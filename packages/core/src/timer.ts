@@ -21,6 +21,8 @@ export interface TimerRecord {
   id: string;
   kind: TimerKind;
   taskId: string | null;
+  /** Study subject this session counts towards (study tracker). */
+  subjectId?: string | null;
   /** Start of the current running stretch (null while paused). */
   runningSince: number | null;
   /** Time counted in earlier stretches. */
@@ -45,12 +47,13 @@ export function startTimer(
   id: string,
   kind: TimerKind,
   now: number,
-  opts: { taskId?: string | null; plannedMs?: number | null; pomodoro?: PomodoroConfig | null } = {},
+  opts: { taskId?: string | null; subjectId?: string | null; plannedMs?: number | null; pomodoro?: PomodoroConfig | null } = {},
 ): TimerRecord {
   return {
     id,
     kind,
     taskId: opts.taskId ?? null,
+    subjectId: opts.subjectId ?? null,
     runningSince: alignSecond(now),
     accumulatedMs: 0,
     plannedMs: kind === "countdown" ? Math.max(1000, opts.plannedMs ?? 25 * 60_000) : null,

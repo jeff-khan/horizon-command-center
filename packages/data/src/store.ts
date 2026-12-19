@@ -33,6 +33,9 @@ import {
   type Goal,
   type Habit,
   type HabitLog,
+  type StudyPlan,
+  type Subject,
+  SUBJECT_COLORS,
 } from "@horizon/core";
 import { HorizonDB, type SyncTable, type TimerSession } from "./db.js";
 
@@ -230,7 +233,7 @@ export class Store {
   }
 
   /** Start a timer. Any other active timer is stopped first (one focus at a time). */
-  async startTimer(kind: TimerKind, opts: { taskId?: string | null; plannedMs?: number | null; pomodoro?: PomodoroConfig | null } = {}): Promise<TimerSession> {
+  async startTimer(kind: TimerKind, opts: { taskId?: string | null; subjectId?: string | null; plannedMs?: number | null; pomodoro?: PomodoroConfig | null } = {}): Promise<TimerSession> {
     const existing = await this.activeTimer();
     if (existing) await this.stopTimer(existing.id);
     const dev = await this.deviceId();
@@ -659,6 +662,84 @@ export class Store {
     return plan;
   }
 
+  // ---------- study tracker ----------
+
+  async subjects(): Promise<Subject[]> {
+    return (await this.db.subjects.toArray()).filter((x) => x.deletedAt == null).sort((a, b) => a.sort - b.sort || a.name.localeCompare(b.name));
+  }
+
+  async saveSubject(p: Partial<Subject> & { name: string }): Promise<Subject> {
+    const name = p.name.trim();
+    if (!name || name.length > 60) throw new ValidationFailed([{ field: "name", message: "Give the subject a name (up to 60 characters)." }]);
+    const all = await this.subjects();
+    if (all.some((x) => x.id !== p.id && x.name.toLowerCase() === name.toLowerCase())) throw new ValidationFailed([{ field: "name", message: "You already have a subject with that name." }]);
+    const cur = p.id ? await this.db.subjects.get(p.id) : undefined;
+    const row: Subject = cur
+      ? touch({ ...cur, ...p, name }, this.now(), await this.deviceId())
+      : { ...(await this.meta()), color: SUBJECT_COLORS[all.length % SUBJECT_COLORS.length]!, archived: false, sort: all.length, ...p, name, id: (await this.meta()).id };
+    await this.write("subjects", row);
+    return row;
+  }
+
+  async deleteSubject(id: string): Promise<void> {
+    const cur = await this.db.subjects.get(id);
+    if (cur) await this.write("subjects", touch({ ...cur, deletedAt: this.now() }, this.now(), await this.deviceId()));
+  }
+
+  async restoreSubject(id: string): Promise<void> {
+    const cur = await this.db.subjects.get(id);
+    if (cur) await this.write("subjects", touch({ ...cur, deletedAt: null }, this.now(), await this.deviceId()));
+  }
+
+  /** Study sessions (timers with a subject), newest first. */
+  async studySessions(): Promise<TimerSession[]> {
+    return (await this.db.timers.toArray()).filter((t) => t.deletedAt == null && t.subjectId != null).sort((a, b) => b.createdAt - a.createdAt);
+  }
+
+  /** Add study time you forgot to record (counts as a finished session). */
+  async addStudyTime(subjectId: string, start: number, minutes: number): Promise<TimerSession> {
+    if (!(minutes > 0 && minutes <= 24 * 60)) throw new ValidationFailed([{ field: "minutes", message: "Between 1 minute and 24 hours." }]);
+    const dev = await this.deviceId();
+    const now = this.now();
+    const end = start + minutes * 60_000;
+    if (end > now + 60_000) throw new ValidationFailed([{ field: "start", message: "That time is in the future." }]);
+    const rec: TimerSession = { ...startTimer(newId(), "stopwatch", start, { subjectId }), runningSince: null, accumulatedMs: minutes * 60_000, endedAt: end, updatedAt: now, version: 1, deviceId: dev, deletedAt: null };
+    await this.write("timers", rec);
+    return rec;
+  }
+
+  async deleteSession(id: string): Promise<void> {
+    const cur = await this.db.timers.get(id);
+    if (cur) await this.write("timers", touch({ ...cur, deletedAt: this.now() }, this.now(), await this.deviceId()));
+  }
+
+  async restoreSession(id: string): Promise<void> {
+    const cur = await this.db.timers.get(id);
+    if (cur) await this.write("timers", touch({ ...cur, deletedAt: null }, this.now(), await this.deviceId()));
+  }
+
+  async studyPlans(): Promise<StudyPlan[]> {
+    return (await this.db.studyPlans.toArray()).filter((x) => x.deletedAt == null);
+  }
+
+  async savePlan(p: Partial<StudyPlan> & { onDate: string; title: string }): Promise<StudyPlan> {
+    const title = p.title.trim();
+    if (!title || title.length > 200) throw new ValidationFailed([{ field: "title", message: "Write what you plan to study." }]);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(p.onDate)) throw new ValidationFailed([{ field: "onDate", message: "Pick a valid date." }]);
+    if (p.plannedMin != null && !(p.plannedMin > 0 && p.plannedMin <= 24 * 60)) throw new ValidationFailed([{ field: "plannedMin", message: "Between 1 minute and 24 hours." }]);
+    const cur = p.id ? await this.db.studyPlans.get(p.id) : undefined;
+    const row: StudyPlan = cur
+      ? touch({ ...cur, ...p, title }, this.now(), await this.deviceId())
+      : { ...(await this.meta()), subjectId: null, plannedMin: null, done: false, ...p, title, id: (await this.meta()).id };
+    await this.write("studyPlans", row);
+    return row;
+  }
+
+  async deletePlan(id: string): Promise<void> {
+    const cur = await this.db.studyPlans.get(id);
+    if (cur) await this.write("studyPlans", touch({ ...cur, deletedAt: this.now() }, this.now(), await this.deviceId()));
+  }
+
   async pendingOutbox(): Promise<number> {
     return this.db.outbox.count();
   }
@@ -687,7 +768,7 @@ function checkBlock(b: TimeBlock): void {
   if (errs.length) throw new ValidationFailed(errs);
 }
 
-const BACKUP_TABLES: SyncTable[] = ["tasks", "categories", "brainDump", "timers", "blocks", "routineTemplates", "routineActivities", "routineAssignments", "habits", "habitLogs", "goals"];
+const BACKUP_TABLES: SyncTable[] = ["tasks", "categories", "brainDump", "timers", "blocks", "routineTemplates", "routineActivities", "routineAssignments", "habits", "habitLogs", "goals", "subjects", "studyPlans"];
 
 export interface RestorePlan {
   exportedAt: string | null;
