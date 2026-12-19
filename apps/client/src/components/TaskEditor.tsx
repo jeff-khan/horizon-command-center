@@ -250,12 +250,16 @@ export function TaskEditor({ taskId, onClose }: { taskId: string | null; onClose
                 <button className="icon-btn" aria-label="Remove reminder" onClick={() => set({ reminders: d.reminders.filter((x) => x.id !== r.id) })}>
                   <Icon name="close" size={16} />
                 </button>
+                <label className="inline rem__repeat">
+                  <input type="checkbox" checked={r.repeatEveryMin > 0} onChange={(e) => set({ reminders: d.reminders.map((x) => (x.id === r.id ? { ...x, repeatEveryMin: e.target.checked ? 5 : 0, repeatCount: e.target.checked ? 3 : 0, escalate: e.target.checked } : x)) })} />
+                  Repeat every 5 min until I respond, getting louder
+                </label>
               </div>
             ))}
             <button className="btn btn--ghost" type="button" onClick={() => set({ reminders: [...d.reminders, { id: newId(), offsetMin: 30, anchor: d.deadlineAt ? "deadline" : "start", mode: "notify", repeatEveryMin: 0, repeatCount: 0, escalate: false, message: null }] })}>
               <Icon name="bell" size={16} /> Add reminder
             </button>
-            <p className="hint">Reminders are saved now. They start firing on your phone and PC once notifications arrive in Phase 6.</p>
+            <p className="hint">With no reminder here, the default from Notifications applies. In the browser, reminders only fire while Horizon is open.</p>
           </fieldset>
 
           <details className="more">

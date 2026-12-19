@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { describeRule, fromZoned, localWeekday, toZoned, type BlockKind, type RecurrenceRule, type TimeBlock } from "@horizon/core";
+import { describeRule, fromZoned, localWeekday, newId, toZoned, type BlockKind, type RecurrenceRule, type ReminderConfig, type ReminderMode, type TimeBlock } from "@horizon/core";
 import { Countdown } from "@horizon/ui";
 import { tz } from "../lib/format.js";
 import { useCategories, useStore } from "../lib/store.js";
@@ -55,6 +55,9 @@ export function BlockEditor({ target, onClose }: { target: BlockTarget; onClose:
   const [categoryId, setCategoryId] = useState<string | null>(editing?.categoryId ?? null);
   const [location, setLocation] = useState(editing?.location ?? "");
   const [description, setDescription] = useState(editing?.description ?? "");
+  const firstRem = editing?.reminders[0] ?? null;
+  const [remOffset, setRemOffset] = useState<number>(firstRem ? firstRem.offsetMin : -1);
+  const [remMode, setRemMode] = useState<ReminderMode>(firstRem?.mode ?? "notify");
   const [error, setError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
@@ -77,7 +80,9 @@ export function BlockEditor({ target, onClose }: { target: BlockTarget; onClose:
     setError(null);
     return { startAt, endAt };
   }
-  const common = () => ({ title: title.trim(), kind, categoryId, location: location.trim() || null, description: description.trim() || null });
+  const reminders = (): ReminderConfig[] =>
+    remOffset < 0 ? [] : [{ id: firstRem?.id ?? newId(), offsetMin: remOffset, anchor: "start", mode: remMode, repeatEveryMin: 0, repeatCount: 0, escalate: false, message: null }];
+  const common = () => ({ title: title.trim(), kind, categoryId, location: location.trim() || null, description: description.trim() || null, reminders: reminders() });
 
   async function saveNew() {
     const v = validate();
@@ -183,6 +188,25 @@ export function BlockEditor({ target, onClose }: { target: BlockTarget; onClose:
             </select>
           </label>
           <label className="field"><span>Location</span><input value={location} onChange={(e) => setLocation(e.target.value)} /></label>
+        </div>
+        <div className="row2">
+          <label className="field">
+            <span>Remind me</span>
+            <select value={remOffset} onChange={(e) => setRemOffset(Number(e.target.value))}>
+              <option value={-1}>No reminder</option>
+              <option value={0}>When it starts</option>
+              {[5, 10, 15, 30, 60].map((m) => <option key={m} value={m}>{m} min before</option>)}
+            </select>
+          </label>
+          <label className="field">
+            <span>How</span>
+            <select value={remMode} disabled={remOffset < 0} onChange={(e) => setRemMode(e.target.value as ReminderMode)}>
+              <option value="notify">Notification</option>
+              <option value="voice">Spoken</option>
+              <option value="alarm">Alarm</option>
+              <option value="voice-alarm">Alarm + spoken</option>
+            </select>
+          </label>
         </div>
         <label className="field"><span>Notes</span><textarea rows={2} value={description} onChange={(e) => setDescription(e.target.value)} /></label>
         {error && <p className="err" role="alert">{error}</p>}

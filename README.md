@@ -11,7 +11,7 @@ It is built to answer, at any moment:
 5. How much free time do I have, and what fits in it?
 6. What should I do next?
 
-> **Status: early development (Phases 1–5 of 10 complete).** The sections below mark what is implemented and tested versus planned. Nothing is marked done until its underlying behaviour is tested — and device features (alarms, voice, phone↔PC sync) only after testing on real hardware.
+> **Status: early development (Phases 1–6 of 10 complete).** The sections below mark what is implemented and tested versus planned. Nothing is marked done until its underlying behaviour is tested — and device features (alarms, voice, phone↔PC sync) only after testing on real hardware.
 
 ## Screenshots
 
@@ -19,9 +19,9 @@ It is built to answer, at any moment:
 | --- | --- | --- | --- |
 | ![Home command center](docs/screenshots/home.png) | ![Focus mode](docs/screenshots/focus.png) | ![Deadline radar](docs/screenshots/deadlines.png) | ![Home on mobile](docs/screenshots/home-mobile.png) |
 
-| Today | Calendar (week) | Weekly routine |
-| --- | --- | --- |
-| ![Today's schedule](docs/screenshots/today.png) | ![Calendar week view](docs/screenshots/calendar-week.png) | ![Weekly routine](docs/screenshots/weekly-routine.png) |
+| Alarm | Today | Calendar (week) | Weekly routine |
+| --- | --- | --- | --- |
+| ![Alarm screen](docs/screenshots/alarm.png) | ![Today's schedule](docs/screenshots/today.png) | ![Calendar week view](docs/screenshots/calendar-week.png) | ![Weekly routine](docs/screenshots/weekly-routine.png) |
 
 | What should I do now? | Free time |
 | --- | --- |
@@ -51,7 +51,8 @@ It is built to answer, at any moment:
 | Today's schedule: Now and Next with large live countdowns, full timeline with a countdown on every row, deadlines due today | ✅ Implemented + browser-tested |
 | Re-planning with approval: Plan my day, carry forward missed tasks, emergency reset for overloaded days, postponement advice. Only planned start times change; deadlines never do, and every change can be undone | ✅ Implemented + tested |
 | Week plan (next 7 days: free, busy, work due, overload warnings) and weekly review (on time vs late, focus time, estimate accuracy) | ✅ Implemented + browser-tested |
-| Reminders actually firing: notifications, voice (TTS), alarms, snooze, escalation, quiet hours | 🔜 Phase 6 |
+| Reminders in the app: system notifications, spoken announcements, full-screen alarm with snooze / start / done, repeat-until-answered with escalation, quiet hours, default reminders, routine announcements, missed-while-closed log, one delivery across tabs | ✅ Implemented + browser-tested (fires only while the app is open in a browser) |
+| Reminders and alarms with the app closed (Android exact alarms, Windows tray scheduler) | 🔜 Phase 7, needs testing on your phone and PC |
 | Android app (Capacitor) + widgets; Windows app (Tauri) + tray, mini-widget | 🔜 Phase 7 |
 | Cross-device real-time sync with offline support | 🔜 Phase 8 |
 | Analytics, briefings, habits, goals, CSV export, restore, optional AI assistant | 🔜 Phase 9 |
@@ -153,7 +154,7 @@ Copy `.env.example` to `.env.local` and fill in your own values. **Never commit 
 3. ✅ Countdown and time management (timers, Pomodoro, Focus Mode)
 4. ✅ Priority, free-time manager and recommendations
 5. ✅ Calendar, weekly routine, scheduling and re-planning
-6. Notifications, alarms and voice
+6. ✅ Notifications, alarms and voice (in-app; background delivery in Phase 7)
 7. Android and Windows applications
 8. Cross-device synchronization
 9. Analytics, briefings, habits, goals, export, optional AI

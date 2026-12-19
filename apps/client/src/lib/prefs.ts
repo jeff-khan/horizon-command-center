@@ -12,8 +12,20 @@ export interface Prefs {
   weekStartsOn: number;
   /** Calendar view last used. */
   calendarView: "day" | "week" | "month" | "year" | "agenda";
+  /** Quiet hours: voice and alarms become silent notifications (critical items still ring). */
+  quiet: { enabled: boolean; startMin: number; endMin: number };
+  /** Reminder for tasks that have none of their own. */
+  defaultReminder: { enabled: boolean; offsetMin: number; mode: "notify" | "voice" | "alarm" };
+  /** Announce routine activities that have no reminder of their own. */
+  routineReminder: { enabled: boolean; offsetMin: number; mode: "notify" | "voice" | "alarm"; fixedOnly: boolean };
+  voice: { voiceURI: string | null; rate: number };
 }
-const DEFAULTS: Prefs = { theme: "light", countdownSize: "large", dayStartMin: 7 * 60, dayEndMin: 23 * 60, defaultBufferMin: 60, weekStartsOn: 1, calendarView: "week" };
+const DEFAULTS: Prefs = { theme: "light", countdownSize: "large", dayStartMin: 7 * 60, dayEndMin: 23 * 60, defaultBufferMin: 60, weekStartsOn: 1, calendarView: "week",
+  quiet: { enabled: true, startMin: 23 * 60, endMin: 7 * 60 },
+  defaultReminder: { enabled: true, offsetMin: 15, mode: "notify" },
+  routineReminder: { enabled: false, offsetMin: 5, mode: "notify", fixedOnly: true },
+  voice: { voiceURI: null, rate: 1 },
+};
 const KEY = "hz-prefs";
 
 function load(): Prefs {

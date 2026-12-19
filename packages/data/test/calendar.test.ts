@@ -103,3 +103,15 @@ describe("plan approvals", () => {
     expect([cur!.startAt, cur!.deadlineAt]).toEqual([null, at(20)]);
   });
 });
+
+describe("reminder deliveries", () => {
+  it("records a firing once, even if two tabs try", async () => {
+    const s = makeStore();
+    const d = { id: "k#0", instanceKey: "k", sourceKind: "task" as const, sourceId: "t", title: "x", attempt: 0, firedAt: at(9), mode: "notify" as const, action: null, snoozeUntil: null, text: "x" };
+    const [a, b] = await Promise.all([s.recordFiring(d), s.recordFiring({ ...d })]);
+    expect([a, b].filter(Boolean).length).toBe(1);
+    await s.answerFiring("k#0", "snooze", at(9, 10));
+    const all = await s.deliveries(at(0));
+    expect(all.map((x) => [x.action, x.snoozeUntil])).toEqual([["snooze", at(9, 10)]]);
+  });
+});

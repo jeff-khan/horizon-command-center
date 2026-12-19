@@ -5,7 +5,6 @@ const INFO: Record<string, { title: string; phase: number; what: string }> = {
   focus: { title: "Focus", phase: 3, what: "One task, a large countdown, stopwatch, Pomodoro and breaks, synced across devices." },
   habits: { title: "Habits", phase: 9, what: "Recurring routines with streaks, without guilt." },
   analytics: { title: "Analytics", phase: 9, what: "Completion trends, time by category and planned versus actual time." },
-  notifications: { title: "Notifications", phase: 6, what: "Every reminder, alarm and voice announcement, with snooze and history." },
   devices: { title: "Devices", phase: 8, what: "Your phone and PC, their sync status and per-device notification settings." },
 };
 

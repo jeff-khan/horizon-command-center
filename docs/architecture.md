@@ -23,8 +23,10 @@ These are design decisions; each is verified on real devices in Phase 7 before b
 - If the process is fully exited, only reminders pre-registered as Windows scheduled toasts will appear (no voice).
 - Focus Assist / Do Not Disturb can suppress toasts.
 
-### Web (development only)
-- In a plain browser, reminders only fire while the tab is open. The browser build is for development, not for relying on alarms.
+### Web (browser tab)
+- Reminders fire only while Horizon is open in a tab (it may be in the background). When the tab or browser is closed nothing can ring. On return, firings older than 10 minutes are logged as *missed* and shown, not rung.
+- System notifications need the user's permission. Speech uses the Web Speech API (voices depend on the OS). Browsers block sound until the user has clicked on the page once.
+- The browser build is not something to rely on for alarms; the Android and Windows apps are.
 
 ## Data model notes
 
@@ -62,3 +64,11 @@ Countdowns re-render every second from the shared clock. Lists (overdue, active,
 - **Dragging** in the day/week grid snaps to 15 minutes. Moving a task changes only its planned start; resizing changes its estimate. Fixed tasks whose end is their deadline cannot be dragged, because that would change the deadline. Dragging an occurrence of a repeating block changes only that occurrence. Every drag shows an Undo.
 - **Re-planning** (`replan.ts`) only returns proposals: `planTasks` (highest priority first, into the first free gap that fits before deadline − safety buffer), carry-forward of missed tasks, `emergencyReset` (keep fixed/critical/due-soon work today, move the rest to later days), `postponementInsights`, `weekPlan` and `weekReview`. The user reviews the list, can untick items, and applies them in one transaction (`Store.applyMoves`), which returns the previous starts for Undo. Deadlines are never part of a proposal.
 - Settings → *Week starts on* (Saturday, Sunday or Monday) controls the week and month grids.
+
+## Reminders, voice and alarms (Phase 6)
+
+- `packages/core/src/reminders.ts` is the single source of reminder logic, used by the web app now and by the native schedulers in Phase 7. Sources are open tasks (with an optional default reminder), calendar blocks (each occurrence) and routine activities (optional announcement).
+- A reminder rule fires `offsetMin` before its anchor (start or deadline). Unanswered reminders can repeat every N minutes up to M times; with escalation each repeat steps up notification → spoken → alarm. Snooze fires again at the snooze time.
+- Quiet hours turn spoken reminders and alarms into silent notifications, except for critical tasks and fixed calendar blocks.
+- Every firing is stored as a `Delivery` (`reminder_deliveries` table) with a deterministic id (`instance#attempt`). Inserting it is the lock: if another tab, or later another device, already recorded that firing, this one stays silent. Answers (dismiss, snooze, start, done, missed) are stored on the same row and sync later.
+- Spoken text is generated from the item, e.g. "EEE report is due in 30 minutes."; a custom message overrides it.

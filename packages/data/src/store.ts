@@ -29,6 +29,7 @@ import {
   type RoutineTemplate,
   type TemplateSeed,
   type TimeBlock,
+  type Delivery,
 } from "@horizon/core";
 import { HorizonDB, type SyncTable, type TimerSession } from "./db.js";
 
@@ -456,6 +457,42 @@ export class Store {
     const cur = all[0];
     const row: RoutineAssignment = cur ? touch({ ...cur, templateId }, now, dev) : { ...(await this.meta()), ...key, templateId };
     await this.write("routineAssignments", row);
+  }
+
+  // ---------- reminder deliveries ----------
+
+  /**
+   * Record that a reminder fired. Returns false if this exact firing was already
+   * recorded (another tab or device got there first), so it rings only once.
+   */
+  async recordFiring(d: Delivery): Promise<boolean> {
+    try {
+      await this.db.transaction("rw", this.db.deliveries, this.db.outbox, async () => {
+        await this.db.deliveries.add(d);
+        await this.db.outbox.add({ table: "deliveries", rowId: d.id, version: 1, at: d.firedAt });
+      });
+      return true;
+    } catch (e) {
+      if (e instanceof Error && e.name === "ConstraintError") return false;
+      throw e;
+    }
+  }
+
+  async answerFiring(id: string, action: NonNullable<Delivery["action"]>, snoozeUntil: number | null = null): Promise<void> {
+    const cur = await this.db.deliveries.get(id);
+    if (!cur) return;
+    await this.db.transaction("rw", this.db.deliveries, this.db.outbox, async () => {
+      await this.db.deliveries.put({ ...cur, action, snoozeUntil });
+      await this.db.outbox.add({ table: "deliveries", rowId: id, version: cur.attempt + 2, at: this.now() });
+    });
+  }
+
+  async deliveries(since: number): Promise<Delivery[]> {
+    return this.db.deliveries.where("firedAt").aboveOrEqual(since).toArray();
+  }
+
+  async clearDeliveries(before: number): Promise<void> {
+    await this.db.deliveries.where("firedAt").below(before).delete();
   }
 
   // ---------- plan approvals ----------

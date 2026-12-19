@@ -12,3 +12,4 @@ export * from "./recommend.js";
 export * from "./routine.js";
 export * from "./calendar.js";
 export * from "./replan.js";
+export * from "./reminders.js";

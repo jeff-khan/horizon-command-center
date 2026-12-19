@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { CommandPalette } from "./components/CommandPalette.js";
+import { ReminderHost } from "./components/ReminderHost.js";
 import { Shell } from "./components/Shell.js";
 import { TaskEditor } from "./components/TaskEditor.js";
 import { Toaster } from "./components/Toast.js";
@@ -8,6 +9,7 @@ import { useRoute } from "./lib/router.js";
 import { StoreProvider } from "./lib/store.js";
 import { BrainDumpPage } from "./pages/BrainDump.js";
 import { CalendarPage } from "./pages/Calendar.js";
+import { NotificationsPage } from "./pages/Notifications.js";
 import { RoutinePage } from "./pages/Routine.js";
 import { TodayPage } from "./pages/Today.js";
 import { WeekPage } from "./pages/Week.js";
@@ -64,6 +66,7 @@ function Main() {
       case "focus": return <FocusPage />;
       case "calendar": return <CalendarPage onOpen={setEditing} />;
       case "today": return <TodayPage onOpen={setEditing} />;
+      case "notifications": return <NotificationsPage />;
       case "routine": return <RoutinePage />;
       case "week": return <WeekPage onOpen={setEditing} />;
       case "free-time": return <FreeTimePage onOpen={setEditing} />;
@@ -79,6 +82,7 @@ function Main() {
       <CommandPalette open={palette} onClose={closePalette} onEdit={setEditing} />
       <TaskEditor taskId={editing} onClose={closeEditor} />
       <Toaster />
+      <ReminderHost />
     </>
   );
 }
