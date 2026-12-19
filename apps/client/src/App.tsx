@@ -5,6 +5,7 @@ import { ReminderHost } from "./components/ReminderHost.js";
 import { Shell } from "./components/Shell.js";
 import { TaskEditor } from "./components/TaskEditor.js";
 import { Toaster } from "./components/Toast.js";
+import { useLinkPublisher } from "./lib/link.js";
 import { usePrefs } from "./lib/prefs.js";
 import { useRoute } from "./lib/router.js";
 import { StoreProvider } from "./lib/store.js";
@@ -37,6 +38,7 @@ export function App() {
 
 function Main() {
   const route = useRoute();
+  useLinkPublisher();
   const [palette, setPalette] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
   const openPalette = useCallback(() => setPalette(true), []);
