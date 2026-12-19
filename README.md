@@ -80,8 +80,8 @@ Release builds (Android APK, Windows installer) will be published from GitHub Ac
 Requirements: Node.js 22+, pnpm 10+. Rust (stable) for the Windows app; Android Studio / Android SDK for the Android app (from Phase 7).
 
 ```bash
-git clone https://github.com/<owner>/<repo>.git
-cd <repo>
+git clone https://github.com/jeff-khan/horizon-command-center.git
+cd horizon-command-center
 pnpm install
 pnpm dev          # starts the web client at http://localhost:5173
 pnpm test         # runs all unit tests
