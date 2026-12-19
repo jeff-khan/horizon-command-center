@@ -1,9 +1,9 @@
 import Dexie, { type Table } from "dexie";
-import type { BrainDumpItem, Category, Delivery, RoutineActivity, RoutineAssignment, RoutineTemplate, Task, TimeBlock, TimerRecord } from "@horizon/core";
+import type { BrainDumpItem, Category, Delivery, Goal, Habit, HabitLog, RoutineActivity, RoutineAssignment, RoutineTemplate, Task, TimeBlock, TimerRecord } from "@horizon/core";
 
 export type TimerSession = TimerRecord & { updatedAt: number; version: number; deviceId: string; deletedAt: number | null };
 
-export type SyncTable = "tasks" | "categories" | "brainDump" | "timers" | "blocks" | "routineTemplates" | "routineActivities" | "routineAssignments" | "deliveries";
+export type SyncTable = "tasks" | "categories" | "brainDump" | "timers" | "blocks" | "routineTemplates" | "routineActivities" | "routineAssignments" | "deliveries" | "habits" | "habitLogs" | "goals";
 
 /** One pending change waiting to be pushed to the cloud (Phase 8). */
 export interface OutboxEntry {
@@ -29,6 +29,9 @@ export class HorizonDB extends Dexie {
   routineActivities!: Table<RoutineActivity, string>;
   routineAssignments!: Table<RoutineAssignment, string>;
   deliveries!: Table<Delivery, string>;
+  habits!: Table<Habit, string>;
+  habitLogs!: Table<HabitLog, string>;
+  goals!: Table<Goal, string>;
   outbox!: Table<OutboxEntry, number>;
   meta!: Table<MetaRow, string>;
 
@@ -52,6 +55,11 @@ export class HorizonDB extends Dexie {
     });
     this.version(4).stores({
       deliveries: "id, instanceKey, sourceId, firedAt",
+    });
+    this.version(5).stores({
+      habits: "id, sort, deletedAt",
+      habitLogs: "id, habitId, onDate, [habitId+onDate], deletedAt",
+      goals: "id, deletedAt",
     });
   }
 }

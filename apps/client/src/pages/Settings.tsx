@@ -6,7 +6,93 @@ import { toast } from "../components/Toast.js";
 import { setPrefs, usePrefs } from "../lib/prefs.js";
 import { go } from "../lib/router.js";
 import { useCategories, useStore } from "../lib/store.js";
+import type { RestorePlan } from "@horizon/data";
 import { tz } from "../lib/format.js";
+
+function download(text: string, type: string, name: string) {
+  try {
+    const url = URL.createObjectURL(new Blob([text], { type }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  } catch {
+    /* downloads may be blocked; the JSON text box still has the backup */
+  }
+}
+
+const TABLE_LABEL: Record<string, string> = {
+  tasks: "Tasks", categories: "Categories", brainDump: "Brain dump", timers: "Focus sessions", blocks: "Calendar blocks",
+  routineTemplates: "Routine templates", routineActivities: "Routine activities", routineAssignments: "Routine days",
+  habits: "Habits", habitLogs: "Habit check-ins", goals: "Goals",
+};
+
+/** Restore from a backup file: preview first, then merge on confirmation. Never deletes. */
+function RestoreBackup() {
+  const store = useStore();
+  const [file, setFile] = useState<{ name: string; text: string } | null>(null);
+  const [plan, setPlan] = useState<RestorePlan | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function pick(f: File | undefined) {
+    setPlan(null); setErr(null); setFile(null);
+    if (!f) return;
+    if (f.size > 50 * 1024 * 1024) return setErr("That file is too large to be a Horizon backup.");
+    const text = await f.text();
+    try {
+      setPlan(await store.previewRestore(text));
+      setFile({ name: f.name, text });
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : String(e));
+    }
+  }
+
+  async function apply() {
+    if (!file) return;
+    setBusy(true);
+    try {
+      const p = await store.restore(file.text);
+      toast(`Restored: ${p.add} added, ${p.update} updated.`);
+      setPlan(null); setFile(null);
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="restore">
+      <h3 className="h4">Restore from a backup</h3>
+      <p className="muted small">Pick a Horizon backup (.json). You'll see what it contains before anything changes. Restoring adds missing items and updates items where the backup is newer; it never deletes anything here.</p>
+      <label className="btn file-btn">
+        <Icon name="upload" size={16} /> Choose backup file
+        <input type="file" accept="application/json,.json" onChange={(e) => { void pick(e.target.files?.[0]); e.target.value = ""; }} />
+      </label>
+      {err && <p className="err" role="alert">{err}</p>}
+      {plan && file && (
+        <div className="restore__plan" role="region" aria-label="Restore preview">
+          <p><b>{file.name}</b>{plan.exportedAt ? `, saved ${new Date(plan.exportedAt).toLocaleString()}` : ""}</p>
+          <table className="chart__table">
+            <thead><tr><th scope="col">What</th><th scope="col">In backup</th><th scope="col">New</th><th scope="col">Newer than here</th></tr></thead>
+            <tbody>{plan.tables.filter((t) => t.rows > 0).map((t) => <tr key={t.table}><th scope="row">{TABLE_LABEL[t.table] ?? t.table}</th><td>{t.rows}</td><td>{t.add}</td><td>{t.update}</td></tr>)}</tbody>
+          </table>
+          {plan.add + plan.update === 0 ? (
+            <p className="muted">Everything in this backup is already here, so there's nothing to restore.</p>
+          ) : (
+            <div className="confirm">
+              <span>Add {plan.add} and update {plan.update} item{plan.add + plan.update === 1 ? "" : "s"}?</span>
+              <button className="btn btn--primary" disabled={busy} onClick={() => void apply()}>Restore</button>
+              <button className="btn btn--ghost" onClick={() => { setPlan(null); setFile(null); }}>Cancel</button>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export function SettingsPage() {
   const prefs = usePrefs();
@@ -19,16 +105,7 @@ export function SettingsPage() {
   const doExport = async () => {
     const json = await store.exportJson();
     setExported(json);
-    try {
-      const url = URL.createObjectURL(new Blob([json], { type: "application/json" }));
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `horizon-export-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 2000);
-    } catch {
-      /* downloads may be blocked; the text box below still has it */
-    }
+    download(json, "application/json", `horizon-backup-${new Date().toISOString().slice(0, 10)}.json`);
   };
 
   return (
@@ -108,6 +185,10 @@ export function SettingsPage() {
             <button className="btn btn--ghost" onClick={() => void navigator.clipboard?.writeText(exported).then(() => toast("Copied."), () => toast("Copy isn't allowed here; select the text instead."))}>Copy</button>
           </>
         )}
+        <div className="row-btns" style={{ marginTop: 12 }}>
+          <button className="btn" onClick={() => void store.exportTasksCsv().then((csv) => { download(csv, "text/csv", `horizon-tasks-${new Date().toISOString().slice(0, 10)}.csv`); toast("Tasks exported as CSV."); })}><Icon name="download" size={16} /> Export tasks (CSV, for Excel)</button>
+        </div>
+        <RestoreBackup />
       </section>
     </div>
   );

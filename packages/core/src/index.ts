@@ -13,3 +13,5 @@ export * from "./routine.js";
 export * from "./calendar.js";
 export * from "./replan.js";
 export * from "./reminders.js";
+export * from "./habits.js";
+export * from "./analytics.js";

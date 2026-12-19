@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { filterTasks, isOpen, isOverdue, toZoned } from "@horizon/core";
 import { Countdown, Orbit, useNow } from "@horizon/ui";
+import { Briefing } from "../components/Briefing.js";
 import { TaskRow } from "../components/TaskRow.js";
 import { WhatNow } from "../components/WhatNow.js";
 import { openTasks } from "../lib/commands.js";
@@ -101,6 +102,10 @@ export function HomePage({ onOpen, onQuickAdd }: { onOpen: (id: string) => void;
           </article>
         )}
         {tasks.length > 0 && <WhatNow />}
+      </section>
+
+      <section className="now">
+        <Briefing tasks={tasks} />
       </section>
 
       {v.overdue.length > 0 && (

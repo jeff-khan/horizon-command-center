@@ -30,6 +30,9 @@ import {
   type TemplateSeed,
   type TimeBlock,
   type Delivery,
+  type Goal,
+  type Habit,
+  type HabitLog,
 } from "@horizon/core";
 import { HorizonDB, type SyncTable, type TimerSession } from "./db.js";
 
@@ -495,6 +498,76 @@ export class Store {
     await this.db.deliveries.where("firedAt").below(before).delete();
   }
 
+  // ---------- habits and goals ----------
+
+  async habits(): Promise<Habit[]> {
+    return (await this.db.habits.toArray()).filter((h) => h.deletedAt == null).sort((a, b) => a.sort - b.sort);
+  }
+
+  async habitLogs(): Promise<HabitLog[]> {
+    return (await this.db.habitLogs.toArray()).filter((l) => l.deletedAt == null);
+  }
+
+  async saveHabit(p: Partial<Habit> & { name: string; schedule: Habit["schedule"] }): Promise<Habit> {
+    const name = p.name.trim();
+    if (!name || name.length > 80) throw new ValidationFailed([{ field: "name", message: "Give the habit a name (up to 80 characters)." }]);
+    if (p.schedule.kind === "days" && p.schedule.days.length === 0) throw new ValidationFailed([{ field: "schedule", message: "Pick at least one day." }]);
+    if (p.schedule.kind === "weekly" && (p.schedule.times < 1 || p.schedule.times > 7)) throw new ValidationFailed([{ field: "schedule", message: "Between 1 and 7 times a week." }]);
+    const cur = p.id ? await this.db.habits.get(p.id) : undefined;
+    const row: Habit = cur
+      ? touch({ ...cur, ...p, name }, this.now(), await this.deviceId())
+      : { ...(await this.meta()), color: null, archived: false, sort: (await this.db.habits.count()), ...p, name, id: (await this.meta()).id };
+    await this.write("habits", row);
+    return row;
+  }
+
+  async deleteHabit(id: string): Promise<void> {
+    const cur = await this.db.habits.get(id);
+    if (cur) await this.write("habits", touch({ ...cur, deletedAt: this.now() }, this.now(), await this.deviceId()));
+  }
+
+  async restoreHabit(id: string): Promise<void> {
+    const cur = await this.db.habits.get(id);
+    if (cur) await this.write("habits", touch({ ...cur, deletedAt: null }, this.now(), await this.deviceId()));
+  }
+
+  /** Tick or untick a habit on a date ("YYYY-MM-DD"). */
+  async setHabitDone(habitId: string, onDate: string, done: boolean): Promise<void> {
+    const dev = await this.deviceId();
+    const cur = await this.db.habitLogs.where("[habitId+onDate]").equals([habitId, onDate]).first();
+    if (cur) await this.write("habitLogs", touch({ ...cur, done, deletedAt: null }, this.now(), dev));
+    else {
+      const row: HabitLog = { ...(await this.meta()), habitId, onDate, done };
+      await this.write("habitLogs", row);
+    }
+  }
+
+  async goals(): Promise<Goal[]> {
+    return (await this.db.goals.toArray()).filter((g) => g.deletedAt == null);
+  }
+
+  async saveGoal(p: Partial<Goal> & { title: string }): Promise<Goal> {
+    const title = p.title.trim();
+    if (!title || title.length > 200) throw new ValidationFailed([{ field: "title", message: "Give the goal a title." }]);
+    if (p.targetDate != null && !/^\d{4}-\d{2}-\d{2}$/.test(p.targetDate)) throw new ValidationFailed([{ field: "targetDate", message: "Pick a valid date." }]);
+    const cur = p.id ? await this.db.goals.get(p.id) : undefined;
+    const row: Goal = cur
+      ? touch({ ...cur, ...p, title }, this.now(), await this.deviceId())
+      : { ...(await this.meta()), why: null, targetDate: null, milestones: [], archived: false, ...p, title, id: (await this.meta()).id };
+    await this.write("goals", row);
+    return row;
+  }
+
+  async deleteGoal(id: string): Promise<void> {
+    const cur = await this.db.goals.get(id);
+    if (cur) await this.write("goals", touch({ ...cur, deletedAt: this.now() }, this.now(), await this.deviceId()));
+  }
+
+  async restoreGoal(id: string): Promise<void> {
+    const cur = await this.db.goals.get(id);
+    if (cur) await this.write("goals", touch({ ...cur, deletedAt: null }, this.now(), await this.deviceId()));
+  }
+
   // ---------- plan approvals ----------
 
   /** Apply approved start-time moves in one go. Returns the previous starts, for undo. */
@@ -520,11 +593,70 @@ export class Store {
   }
 
   async exportJson(): Promise<string> {
-    const [tasks, categories, brainDump, timers, blocks, routineTemplates, routineActivities, routineAssignments] = await Promise.all([
-      this.db.tasks.toArray(), this.db.categories.toArray(), this.db.brainDump.toArray(), this.db.timers.toArray(),
-      this.db.blocks.toArray(), this.db.routineTemplates.toArray(), this.db.routineActivities.toArray(), this.db.routineAssignments.toArray(),
-    ]);
-    return JSON.stringify({ format: "horizon-export", version: 2, exportedAt: new Date(this.now()).toISOString(), tasks, categories, brainDump, timers, blocks, routineTemplates, routineActivities, routineAssignments }, null, 2);
+    const data: Record<string, unknown[]> = {};
+    for (const t of BACKUP_TABLES) data[t] = await this.db.table(t).toArray();
+    return JSON.stringify({ format: "horizon-export", version: 3, exportedAt: new Date(this.now()).toISOString(), ...data }, null, 2);
+  }
+
+  /** Tasks as CSV (opens in Excel / Google Sheets). */
+  async exportTasksCsv(): Promise<string> {
+    const [tasks, cats] = await Promise.all([this.allTasks(), this.categories()]);
+    const cat = new Map(cats.map((c) => [c.id, c.name]));
+    const iso = (ms: number | null) => (ms == null ? "" : new Date(ms).toISOString());
+    const head = ["Title", "Status", "Category", "Importance", "Start", "Deadline", "Estimate (min)", "Actual (min)", "Completed", "Tags", "Notes"];
+    const rows = tasks.map((t) => [t.title, t.status, t.categoryId ? (cat.get(t.categoryId) ?? "") : "", String(t.importance), iso(t.startAt), iso(t.deadlineAt), t.estimateMin == null ? "" : String(t.estimateMin), String(t.actualMin), iso(t.completedAt), t.tags.join(" "), t.notes]);
+    return [head, ...rows].map((r) => r.map(csvCell).join(",")).join("\r\n") + "\r\n";
+  }
+
+  /**
+   * Check a backup file before restoring: what it contains and what would change.
+   * Restoring never deletes anything that exists here; a row is replaced only
+   * if the backup's copy is newer.
+   */
+  async previewRestore(json: string): Promise<RestorePlan> {
+    let data: Record<string, unknown>;
+    try {
+      data = JSON.parse(json) as Record<string, unknown>;
+    } catch {
+      throw new Error("That file isn't a Horizon backup (it isn't valid JSON).");
+    }
+    if (data.format !== "horizon-export") throw new Error("That file isn't a Horizon backup.");
+    const plan: RestorePlan = { exportedAt: typeof data.exportedAt === "string" ? data.exportedAt : null, tables: [], add: 0, update: 0, skip: 0 };
+    for (const t of BACKUP_TABLES) {
+      const rows = data[t];
+      if (!Array.isArray(rows)) continue;
+      let add = 0, update = 0, skip = 0;
+      for (const r of rows as { id?: unknown; updatedAt?: unknown }[]) {
+        if (!r || typeof r.id !== "string") { skip++; continue; }
+        const cur = (await this.db.table(t).get(r.id)) as { updatedAt?: number } | undefined;
+        if (!cur) add++;
+        else if (typeof r.updatedAt === "number" && r.updatedAt > (cur.updatedAt ?? 0)) update++;
+        else skip++;
+      }
+      plan.tables.push({ table: t, rows: rows.length, add, update });
+      plan.add += add; plan.update += update; plan.skip += skip;
+    }
+    return plan;
+  }
+
+  async restore(json: string): Promise<RestorePlan> {
+    const plan = await this.previewRestore(json);
+    const data = JSON.parse(json) as Record<string, unknown>;
+    const now = this.now();
+    await this.db.transaction("rw", [...BACKUP_TABLES.map((t) => this.db.table(t)), this.db.outbox], async () => {
+      for (const t of BACKUP_TABLES) {
+        const rows = data[t];
+        if (!Array.isArray(rows)) continue;
+        for (const r of rows as { id?: unknown; updatedAt?: unknown; version?: unknown }[]) {
+          if (!r || typeof r.id !== "string") continue;
+          const cur = (await this.db.table(t).get(r.id)) as { updatedAt?: number } | undefined;
+          if (cur && !(typeof r.updatedAt === "number" && r.updatedAt > (cur.updatedAt ?? 0))) continue;
+          await this.db.table(t).put(r);
+          await this.db.outbox.add({ table: t, rowId: r.id, version: typeof r.version === "number" ? r.version : 1, at: now });
+        }
+      }
+    });
+    return plan;
   }
 
   async pendingOutbox(): Promise<number> {
@@ -553,4 +685,21 @@ function checkBlock(b: TimeBlock): void {
   if (!b.title || b.title.length > 200) errs.push({ field: "title", message: "Give the block a name (up to 200 characters)." });
   if (!(b.endAt > b.startAt)) errs.push({ field: "endAt", message: "The end must be after the start." });
   if (errs.length) throw new ValidationFailed(errs);
+}
+
+const BACKUP_TABLES: SyncTable[] = ["tasks", "categories", "brainDump", "timers", "blocks", "routineTemplates", "routineActivities", "routineAssignments", "habits", "habitLogs", "goals"];
+
+export interface RestorePlan {
+  exportedAt: string | null;
+  tables: { table: string; rows: number; add: number; update: number }[];
+  add: number;
+  update: number;
+  skip: number;
+}
+
+function csvCell(v: string): string {
+  // Neutralise spreadsheet formulas and quote when needed.
+  let s = v ?? "";
+  if (/^[=+\-@]/.test(s)) s = "'" + s;
+  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }

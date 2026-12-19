@@ -8,6 +8,8 @@ import { Toaster } from "./components/Toast.js";
 import { useLinkPublisher } from "./lib/link.js";
 import { usePrefs } from "./lib/prefs.js";
 import { useRoute } from "./lib/router.js";
+import { HabitsPage } from "./pages/Habits.js";
+import { AnalyticsPage } from "./pages/Analytics.js";
 import { StoreProvider } from "./lib/store.js";
 import { BrainDumpPage } from "./pages/BrainDump.js";
 import { CalendarPage } from "./pages/Calendar.js";
@@ -82,6 +84,8 @@ function Main() {
       case "notifications": return <NotificationsPage />;
       case "routine": return <RoutinePage />;
       case "week": return <WeekPage onOpen={setEditing} />;
+      case "habits": return <HabitsPage />;
+      case "analytics": return <AnalyticsPage onOpen={setEditing} />;
       case "free-time": return <FreeTimePage onOpen={setEditing} />;
       case "settings": return <SettingsPage />;
       case "design": return <DesignPage />;

@@ -29,6 +29,8 @@ const P: Record<string, string> = {
   lock: "M7 11h10v8H7zM9 11V8a3 3 0 0 1 6 0v3",
   undo: "M9 7 5 11l4 4M5 11h9a5 5 0 0 1 0 10h-2",
   download: "M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14",
+  upload: "M12 15V4M7.5 8.5 12 4l4.5 4.5M5 19h14",
+  speak: "M5 10v4h3l4 3.5v-11L8 10H5ZM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11",
 };
 
 export function Icon({ name, size = 22, label }: { name: string; size?: number; label?: string }) {

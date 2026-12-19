@@ -3,8 +3,6 @@ import { Orbit } from "@horizon/ui";
 const INFO: Record<string, { title: string; phase: number; what: string }> = {
   "free-time": { title: "Free time", phase: 4, what: "Finds gaps in your day and suggests tasks that actually fit them." },
   focus: { title: "Focus", phase: 3, what: "One task, a large countdown, stopwatch, Pomodoro and breaks, synced across devices." },
-  habits: { title: "Habits", phase: 9, what: "Recurring routines with streaks, without guilt." },
-  analytics: { title: "Analytics", phase: 9, what: "Completion trends, time by category and planned versus actual time." },
   devices: { title: "Devices", phase: 8, what: "Your phone and PC, their sync status and per-device notification settings." },
 };
 

@@ -11,7 +11,7 @@ It is built to answer, at any moment:
 5. How much free time do I have, and what fits in it?
 6. What should I do next?
 
-> **Status: early development (Phases 1–6 of 10 complete, Phase 7 apps built and awaiting device tests).** The sections below mark what is implemented and tested versus planned. Nothing is marked done until its underlying behaviour is tested — and device features (alarms, voice, phone↔PC sync) only after testing on real hardware.
+> **Status: early development (Phases 1–6 and 9 of 10 complete, Phase 7 apps built and awaiting device tests).** The sections below mark what is implemented and tested versus planned. Nothing is marked done until its underlying behaviour is tested — and device features (alarms, voice, phone↔PC sync) only after testing on real hardware.
 
 ## Screenshots
 
@@ -56,7 +56,12 @@ It is built to answer, at any moment:
 | Windows app (Tauri): keeps running in the tray so reminders, voice and alarms work with the window closed; Ctrl+Alt+K quick add from anywhere; mini always-on-top countdown; start with Windows | 🧪 Built by CI, needs testing on a real PC ([install guide](docs/install.md)) |
 | Android home-screen widget | 🔜 Later phase |
 | Cross-device real-time sync with offline support | 🔜 Phase 8 |
-| Analytics, briefings, habits, goals, CSV export, restore, optional AI assistant | 🔜 Phase 9 |
+| Habits (every day, certain days, or N times a week) with streaks, best streak and 30-day rate; back-fill missed days; no guilt messages | ✅ Implemented + browser-tested |
+| Goals with milestones, target date and progress; a milestone linked to a task ticks itself when the task is done | ✅ Implemented + browser-tested |
+| Analytics (7/14/30 days): tasks done, on-time rate, focus time, active days, completions and focus per day (chart or table), time by category, planned vs actual, often-postponed tasks | ✅ Implemented + browser-tested |
+| "Your day" briefing on Home, with Read it to me | ✅ Implemented + browser-tested |
+| Export tasks as CSV, full JSON backup, restore with preview (adds and updates, never deletes) | ✅ Implemented + tested |
+| Optional AI assistant | ⏸️ Not built here; the voice assistant lives in the separate Horizon Link project |
 
 Pages marked 🔜 show an honest placeholder in the app until their phase lands.
 
@@ -166,7 +171,7 @@ Copy `.env.example` to `.env.local` and fill in your own values. **Never commit 
 6. ✅ Notifications, alarms and voice (in-app; background delivery in Phase 7)
 7. Android and Windows applications
 8. Cross-device synchronization
-9. Analytics, briefings, habits, goals, export, optional AI
+9. ✅ Analytics, briefings, habits, goals, export and restore
 10. Testing, optimization and polish
 
 ## License

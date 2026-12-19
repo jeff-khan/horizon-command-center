@@ -72,3 +72,11 @@ Countdowns re-render every second from the shared clock. Lists (overdue, active,
 - Quiet hours turn spoken reminders and alarms into silent notifications, except for critical tasks and fixed calendar blocks.
 - Every firing is stored as a `Delivery` (`reminder_deliveries` table) with a deterministic id (`instance#attempt`). Inserting it is the lock: if another tab, or later another device, already recorded that firing, this one stays silent. Answers (dismiss, snooze, start, done, missed) are stored on the same row and sync later.
 - Spoken text is generated from the item, e.g. "EEE report is due in 30 minutes."; a custom message overrides it.
+
+## Habits, goals, analytics and backups (Phase 9)
+
+- `packages/core/src/habits.ts`: habit schedules (every day, certain weekdays, N times a week), `habitStats` (current and best streak, last 7 days, 30-day rate counted from the first check-in, encouraging message), and `goalProgress` (milestones, linked tasks, days left). Today never breaks a streak: it only counts once it's done.
+- `packages/core/src/analytics.ts`: per-day completions and focus minutes, time by category, estimate accuracy (needs 3 finished tasks with an estimate and tracked time per category), period summary, and `dailyBriefing` (screen lines plus one paragraph to read aloud).
+- Storage (Dexie v5): `habits`, `habitLogs` (one row per habit per day, unique by `[habitId+onDate]` in practice), `goals` (milestones inline). All go through the same outbox as everything else, so Phase 8 sync covers them.
+- Backups: `exportJson` (format `horizon-export`, version 3, all synced tables), `exportTasksCsv` (formula-like cells are prefixed with `'` so spreadsheets don't run them), `previewRestore` and `restore`. Restore is a merge: it adds missing rows and replaces a row only when the backup copy has a newer `updatedAt`. It never deletes, and restored rows are queued for sync.
+- Charts are plain HTML/CSS (no chart library): one series per chart, one hue, values on the highest and latest bars, a tooltip on hover or keyboard focus, and a table view.
