@@ -9,6 +9,12 @@ const CATS = ["University", "Projects", "Programming", "Health and Routine"];
 const local = (ms: number | null) => (ms == null ? null : toZoned(ms, TZ));
 
 describe("quick add", () => {
+  it("parsed times land on the whole minute even when 'now' has seconds", () => {
+    const r = parseQuickAdd("Essay fri 5pm", NOW + 8_437, TZ, CATS);
+    expect(r.deadlineAt! % 60_000).toBe(0);
+    const s = parseQuickAdd("Call at 9am", NOW + 8_437, TZ, CATS);
+    expect(s.startAt! % 60_000).toBe(0);
+  });
   it("parses the full example", () => {
     const r = parseQuickAdd("EEE report tomorrow 5pm !high #university ~45m", NOW, TZ, CATS);
     expect(r.title).toBe("EEE report");

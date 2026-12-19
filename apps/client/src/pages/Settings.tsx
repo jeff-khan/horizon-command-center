@@ -70,6 +70,14 @@ export function SettingsPage() {
           <span>Default deadline safety buffer</span>
           <label className="inline"><input type="number" min={0} max={1440} value={prefs.defaultBufferMin} onChange={(e) => setPrefs({ defaultBufferMin: Math.max(0, Number(e.target.value) || 0) })} aria-label="Default buffer minutes" /> min before</label>
         </div>
+        <div className="set-row">
+          <span>Week starts on</span>
+          <div className="seg">
+            {[[6, "Saturday"], [0, "Sunday"], [1, "Monday"]].map(([d, l]) => (
+              <button key={d} aria-pressed={prefs.weekStartsOn === d} onClick={() => setPrefs({ weekStartsOn: d as number })}>{l}</button>
+            ))}
+          </div>
+        </div>
         <div className="set-row"><span>Time zone</span><span className="muted">{tz} (from this device)</span></div>
       </section>
 

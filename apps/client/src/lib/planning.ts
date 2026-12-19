@@ -1,10 +1,8 @@
-import { useMemo, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 import {
-  busyFromTasks,
   dayWindows,
   timerView,
   toZoned,
-  type BusyBlock,
   type Category,
   type DayWindow,
   type RecommendOptions,
@@ -14,10 +12,8 @@ import type { TimerSession } from "@horizon/data";
 import { tz } from "./format.js";
 import { getPrefs } from "./prefs.js";
 
-/** All busy time. Today: scheduled tasks. Phase 5 adds calendar blocks and routines here. */
-export function useBusy(tasks: Task[]): BusyBlock[] {
-  return useMemo(() => busyFromTasks(tasks), [tasks]);
-}
+/** All busy time: scheduled tasks, calendar blocks and the weekly routine. */
+export { useBusy } from "./calendar.js";
 
 export function dayWindow(): DayWindow {
   const p = getPrefs();

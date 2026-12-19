@@ -9,3 +9,6 @@ export * from "./quickadd.js";
 export * from "./timer.js";
 export * from "./schedule.js";
 export * from "./recommend.js";
+export * from "./routine.js";
+export * from "./calendar.js";
+export * from "./replan.js";

@@ -11,13 +11,17 @@ It is built to answer, at any moment:
 5. How much free time do I have, and what fits in it?
 6. What should I do next?
 
-> **Status: early development (Phases 1–4 of 10 complete).** The sections below mark what is implemented and tested versus planned. Nothing is marked done until its underlying behaviour is tested — and device features (alarms, voice, phone↔PC sync) only after testing on real hardware.
+> **Status: early development (Phases 1–5 of 10 complete).** The sections below mark what is implemented and tested versus planned. Nothing is marked done until its underlying behaviour is tested — and device features (alarms, voice, phone↔PC sync) only after testing on real hardware.
 
 ## Screenshots
 
 | Command center | Focus | Deadline radar | Mobile |
 | --- | --- | --- | --- |
 | ![Home command center](docs/screenshots/home.png) | ![Focus mode](docs/screenshots/focus.png) | ![Deadline radar](docs/screenshots/deadlines.png) | ![Home on mobile](docs/screenshots/home-mobile.png) |
+
+| Today | Calendar (week) | Weekly routine |
+| --- | --- | --- |
+| ![Today's schedule](docs/screenshots/today.png) | ![Calendar week view](docs/screenshots/calendar-week.png) | ![Weekly routine](docs/screenshots/weekly-routine.png) |
 
 | What should I do now? | Free time |
 | --- | --- |
@@ -42,7 +46,11 @@ It is built to answer, at any moment:
 | Focus Mode: Pomodoro (custom intervals), countdown, stopwatch, pause/resume, +5 min, distraction-free, session history; focused minutes added to the task; running timer shown on every page | ✅ Implemented + tested (incl. simulated sleep and reload) |
 | Free time: busy/free slots from scheduled tasks inside your day hours, gaps you can use right now, deadline safety buffer and risk warnings, overload check | ✅ Implemented + tested |
 | "What should I do now?": ranked suggestions that only include tasks that fit the gap (or a clearly marked partial session), with Start now, Schedule for later (next free gap), Save for later, Snooze and Not today | ✅ Implemented + browser-tested |
-| Calendar (day/week/month/year/agenda), weekly routine + templates, time blocking, re-planning, carry-forward | 🔜 Phase 5 |
+| Calendar: day, week, month, year and agenda views; drag on empty space to add a block, drag to move, drag the edge to resize; repeating blocks with "this one / all" edits and skips; clash detection (both fixed vs. one can move); live countdowns on items | ✅ Implemented + browser-tested |
+| Weekly routine: templates (University day, Work day, Weekend, Exam preparation, Light day, or your own), activities with fixed/flexible, overnight activities, weekday assignment, one-day changes; routine time counts as busy everywhere | ✅ Implemented + tested |
+| Today's schedule: Now and Next with large live countdowns, full timeline with a countdown on every row, deadlines due today | ✅ Implemented + browser-tested |
+| Re-planning with approval: Plan my day, carry forward missed tasks, emergency reset for overloaded days, postponement advice. Only planned start times change; deadlines never do, and every change can be undone | ✅ Implemented + tested |
+| Week plan (next 7 days: free, busy, work due, overload warnings) and weekly review (on time vs late, focus time, estimate accuracy) | ✅ Implemented + browser-tested |
 | Reminders actually firing: notifications, voice (TTS), alarms, snooze, escalation, quiet hours | 🔜 Phase 6 |
 | Android app (Capacitor) + widgets; Windows app (Tauri) + tray, mini-widget | 🔜 Phase 7 |
 | Cross-device real-time sync with offline support | 🔜 Phase 8 |
@@ -144,7 +152,7 @@ Copy `.env.example` to `.env.local` and fill in your own values. **Never commit 
 2. ✅ Task management and database (cloud sync itself lands in Phase 8)
 3. ✅ Countdown and time management (timers, Pomodoro, Focus Mode)
 4. ✅ Priority, free-time manager and recommendations
-5. Calendar, weekly routine, scheduling and re-planning
+5. ✅ Calendar, weekly routine, scheduling and re-planning
 6. Notifications, alarms and voice
 7. Android and Windows applications
 8. Cross-device synchronization

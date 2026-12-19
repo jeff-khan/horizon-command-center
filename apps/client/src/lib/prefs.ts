@@ -8,8 +8,12 @@ export interface Prefs {
   dayEndMin: number;
   /** Default safety buffer before deadlines (minutes), when a category has none. */
   defaultBufferMin: number;
+  /** First day of the week in calendars: 0 = Sunday, 1 = Monday, 6 = Saturday. */
+  weekStartsOn: number;
+  /** Calendar view last used. */
+  calendarView: "day" | "week" | "month" | "year" | "agenda";
 }
-const DEFAULTS: Prefs = { theme: "light", countdownSize: "large", dayStartMin: 7 * 60, dayEndMin: 23 * 60, defaultBufferMin: 60 };
+const DEFAULTS: Prefs = { theme: "light", countdownSize: "large", dayStartMin: 7 * 60, dayEndMin: 23 * 60, defaultBufferMin: 60, weekStartsOn: 1, calendarView: "week" };
 const KEY = "hz-prefs";
 
 function load(): Prefs {

@@ -10,7 +10,7 @@ export const OPEN_STATUSES: TaskStatus[] = ["inbox", "pending", "active", "waiti
 export const isOpen = (t: Task) => t.deletedAt == null && OPEN_STATUSES.includes(t.status);
 
 export interface ValidationError {
-  field: keyof Task | "subtasks";
+  field: keyof Task | "subtasks" | (string & {});
   message: string;
 }
 

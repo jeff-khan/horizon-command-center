@@ -89,7 +89,7 @@ export function FreeTimePage({ onOpen }: { onOpen: (id: string) => void }) {
               ))}
             </ul>
           )}
-          <p className="hint">Busy time comes from tasks that have a start time. Classes and routines join this in the next phase.</p>
+          <p className="hint">Busy time comes from scheduled tasks, calendar blocks and your weekly routine.</p>
         </section>
 
         <section>

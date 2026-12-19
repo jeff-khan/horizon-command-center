@@ -8,6 +8,8 @@ export const NAV: { route: Route; label: string; mobile?: boolean }[] = [
   { route: "tasks", label: "All tasks", mobile: true },
   { route: "today", label: "Today" },
   { route: "calendar", label: "Calendar", mobile: true },
+  { route: "routine", label: "Weekly routine" },
+  { route: "week", label: "Week plan" },
   { route: "deadlines", label: "Deadlines", mobile: true },
   { route: "free-time", label: "Free time" },
   { route: "focus", label: "Focus" },

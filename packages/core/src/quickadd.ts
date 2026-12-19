@@ -180,11 +180,11 @@ export function parseQuickAdd(
   } else if (date || time) {
     let d: LocalDateTime = date ?? { ...today, hour: 0, minute: 0 };
     const t: { hour: number; minute: number } = time ?? (role === "start" ? { hour: 9, minute: 0 } : { hour: 23, minute: 59 });
-    let at = fromZoned({ ...d, hour: t.hour, minute: t.minute }, tz);
+    let at = fromZoned({ ...d, hour: t.hour, minute: t.minute, second: 0 }, tz);
     // A time alone that has already passed today means tomorrow.
     if (!explicitDate && at <= now) {
       d = addLocalDays(d, 1);
-      at = fromZoned({ ...d, hour: t.hour, minute: t.minute }, tz);
+      at = fromZoned({ ...d, hour: t.hour, minute: t.minute, second: 0 }, tz);
     }
     if (role === "start") r.startAt = at;
     else r.deadlineAt = at;

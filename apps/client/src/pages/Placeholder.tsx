@@ -1,8 +1,6 @@
 import { Orbit } from "@horizon/ui";
 
 const INFO: Record<string, { title: string; phase: number; what: string }> = {
-  today: { title: "Today's schedule", phase: 5, what: "A timeline of today's classes, time blocks and tasks, with free gaps marked." },
-  calendar: { title: "Calendar", phase: 5, what: "Day, week, month, year and agenda views with drag-to-schedule, routines and conflict detection." },
   "free-time": { title: "Free time", phase: 4, what: "Finds gaps in your day and suggests tasks that actually fit them." },
   focus: { title: "Focus", phase: 3, what: "One task, a large countdown, stopwatch, Pomodoro and breaks, synced across devices." },
   habits: { title: "Habits", phase: 9, what: "Recurring routines with streaks, without guilt." },
