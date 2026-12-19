@@ -11,32 +11,51 @@ It is built to answer, at any moment:
 5. How much free time do I have, and what fits in it?
 6. What should I do next?
 
-> **Status: early development (Phase 1 of 10).** The sections below mark what is implemented and tested versus planned. Nothing is marked done until its underlying behaviour is tested — and device features (alarms, voice, phone↔PC sync) only after testing on real hardware.
+> **Status: early development (Phases 1–2 of 10 complete).** The sections below mark what is implemented and tested versus planned. Nothing is marked done until its underlying behaviour is tested — and device features (alarms, voice, phone↔PC sync) only after testing on real hardware.
 
 ## Screenshots
 
-| Light | Dark | Mobile |
+| Command center | Deadline radar | Mobile |
 | --- | --- | --- |
-| ![Design system, light theme](docs/screenshots/design-system-light.png) | ![Design system, dark theme](docs/screenshots/design-system-dark.png) | ![Design system on mobile](docs/screenshots/design-system-mobile-dark.png) |
+| ![Home command center](docs/screenshots/home.png) | ![Deadline radar](docs/screenshots/deadlines.png) | ![Home on mobile](docs/screenshots/home-mobile.png) |
 
-*Phase 1 design-system page: live countdowns in every state, priority explanation, palette.*
+| Design system, light | Design system, dark |
+| --- | --- |
+| ![Design system, light](docs/screenshots/design-system-light.png) | ![Design system, dark](docs/screenshots/design-system-dark.png) |
 
 ## Features
 
 | Area | Status |
 | --- | --- |
-| Timestamp-based countdown engine (Upcoming / Starting now / In progress / Overdue / Completed), `DD Days : HH Hours : MM Minutes : SS Seconds` | ✅ Implemented + unit-tested |
-| Shared one-timer clock, aligned to wall-clock seconds, resync on wake/focus, server clock offset | ✅ Implemented + unit-tested |
-| Deterministic importance / urgency / priority engine with plain-language explanations and manual override | ✅ Implemented + unit-tested |
-| Horizon "Solstice" design tokens (warm cream / night, burgundy-rust-amber-gold spectrum), Orbit artwork with remaining-time arc, bundled Manrope + Fraunces fonts, countdown component (compact/large), reduced-motion support | ✅ Implemented, visually checked in browser |
-| Task management (fields, subtasks, dependencies, recurrence, quick add, brain dump, search) | 🔜 Phase 2 |
+| Live countdown engine (Upcoming / Starting now / In progress / Overdue / Completed), `DD Days : HH Hours : MM Minutes : SS Seconds`, one shared timer | ✅ Implemented + tested |
+| Priority engine: importance, slack-based urgency, explanations, manual override | ✅ Implemented + tested |
+| Tasks: create, edit, complete (with undo), archive, soft delete, subtasks, dependencies (with loop detection), tags, categories, reminders config | ✅ Implemented + tested |
+| Recurring tasks: daily / weekly (chosen days) / monthly / yearly, every N, kept at the same local time across DST | ✅ Implemented + tested |
+| Quick add + Ctrl+K command palette: plain-language parsing of dates, times, importance, category, estimate, repeats; asks before saving an ambiguous time | ✅ Implemented + tested |
+| Home command center, All tasks (search, filters, sort), Deadline radar, Completed, Brain dump, Settings (theme, categories, JSON export) | ✅ Implemented + browser-tested |
+| Local-first storage in IndexedDB with an outbox ready for sync | ✅ Implemented + tested |
+| Supabase schema: 16 tables, Row Level Security on every table, server-side versioning | ✅ Implemented + tested on PostgreSQL 16 |
 | Stopwatch, timers, Pomodoro, Focus Mode | 🔜 Phase 3 |
 | Free-time detection, opportunity detector, "What should I do now?" | 🔜 Phase 4 |
 | Calendar (day/week/month/year/agenda), weekly routine + templates, time blocking, re-planning, carry-forward | 🔜 Phase 5 |
-| Per-task notifications, voice (TTS), alarms, snooze, escalation, quiet hours | 🔜 Phase 6 |
-| Android app (Capacitor) + widgets; Windows app (Tauri) + tray, Ctrl+K, mini-widget | 🔜 Phase 7 |
+| Reminders actually firing: notifications, voice (TTS), alarms, snooze, escalation, quiet hours | 🔜 Phase 6 |
+| Android app (Capacitor) + widgets; Windows app (Tauri) + tray, mini-widget | 🔜 Phase 7 |
 | Cross-device real-time sync with offline support | 🔜 Phase 8 |
-| Analytics, briefings, habits, goals, export/restore, optional AI assistant | 🔜 Phase 9 |
+| Analytics, briefings, habits, goals, CSV export, restore, optional AI assistant | 🔜 Phase 9 |
+
+Pages marked 🔜 show an honest placeholder in the app until their phase lands.
+
+### Quick add syntax
+
+Press **Ctrl+K** (or the + button on mobile) and type a task in plain words:
+
+| You type | Horizon understands |
+| --- | --- |
+| `EEE report tomorrow 5pm !high #university ~45m` | Deadline tomorrow 17:00, high importance, University category, 45-minute estimate |
+| `Call bank at 3:30pm` | Starts today at 15:30 (`at` means start time) |
+| `Essay due fri` | Deadline Friday 23:59 |
+| `Gym every mon wed fri at 7am ~1h #health` | Repeats weekly on those days |
+| `Meet Rafi at 5` | Asks whether you mean 5am or 5pm before saving |
 
 ## Technology stack
 
@@ -59,8 +78,8 @@ horizon/
 ├─ packages/
 │  ├─ core/          Time, countdown, priority, scheduling, free-time engines
 │  ├─ ui/            Design tokens, shared clock hook, components
-│  └─ data/          Local store, sync engine, Supabase client                 (Phase 2)
-├─ supabase/         SQL migrations, RLS policies, Edge Functions              (Phase 2)
+│  └─ data/          Local IndexedDB store with sync outbox (sync engine: Phase 8)
+├─ supabase/         SQL migrations, RLS policies and tests (Edge Functions: Phase 6+)
 └─ docs/             Architecture notes, platform limitations, screenshots
 ```
 
@@ -88,6 +107,12 @@ pnpm test         # runs all unit tests
 pnpm typecheck    # strict TypeScript across all packages
 ```
 
+Database tests (needs a local PostgreSQL 16 you can connect to):
+
+```bash
+PGURL=postgres://postgres@localhost/postgres bash supabase/tests/run.sh
+```
+
 ## Build instructions
 
 ```bash
@@ -110,8 +135,8 @@ Copy `.env.example` to `.env.local` and fill in your own values. **Never commit 
 
 ## Roadmap
 
-1. ✱ Foundation and design system *(in progress)*
-2. Task management and database
+1. ✅ Foundation and design system
+2. ✅ Task management and database (cloud sync itself lands in Phase 8)
 3. Countdown and time management (timers, Pomodoro, Focus Mode)
 4. Priority, free-time manager and recommendations
 5. Calendar, weekly routine, scheduling and re-planning

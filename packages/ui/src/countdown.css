@@ -14,11 +14,18 @@
 .hz-cd__sep { color: var(--text-faint); margin: 0 6px; }
 .hz-cd--compact .hz-cd__digits { font-size: 15px; margin-top: 4px; }
 .hz-cd--compact .hz-cd__u { font-size: 11px; }
-.hz-cd--large .hz-cd__digits { margin-top: 10px; flex-wrap: wrap; row-gap: 8px; }
-.hz-cd--large .hz-cd__num { font-family: var(--font-display); font-weight: 340; font-size: clamp(36px, 4.4vw, 64px); line-height: 1; letter-spacing: -.02em; }
-.hz-cd--large .hz-cd__u { font-size: 13px; margin-left: 6px; }
-.hz-cd--large .hz-cd__sep { font-size: clamp(24px, 3vw, 44px); margin: 0 10px; }
+.hz-cd--large { container-type: inline-size; }
+.hz-cd--large .hz-cd__digits { margin-top: 10px; flex-wrap: nowrap; }
+.hz-cd--large .hz-cd__num { font-family: var(--font-display); font-weight: 340; font-size: clamp(30px, 14cqi, 76px); line-height: 1; letter-spacing: -.02em; }
+.hz-cd--large .hz-cd__u { font-size: clamp(11px, 2.2cqi, 13px); margin-left: 4px; }
+.hz-cd--large .hz-cd__sep { font-size: clamp(20px, 7cqi, 48px); margin: 0 clamp(4px, 2.4cqi, 18px); color: var(--text-faint); }
 .hz-cd__bar { margin-top: 12px; height: 3px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
 .hz-cd__bar span { display: block; height: 100%; background: var(--c); transform-origin: left; transition: transform var(--dur) var(--ease); }
 .hz-cd__done { margin-top: 6px; color: var(--text-muted); font-size: 14px; }
 .hz-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Large: number above its unit label, so all four units always fit on one line. */
+.hz-cd--large .hz-cd__unit { display: grid; grid-template-columns: auto auto; align-items: baseline; }
+.hz-cd--large .hz-cd__num { grid-column: 1; grid-row: 1; }
+.hz-cd--large .hz-cd__sep { grid-column: 2; grid-row: 1; }
+.hz-cd--large .hz-cd__u { grid-column: 1; grid-row: 2; margin: 6px 0 0 2px; }

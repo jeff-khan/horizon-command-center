@@ -25,3 +25,13 @@ These are design decisions; each is verified on real devices in Phase 7 before b
 
 ### Web (development only)
 - In a plain browser, reminders only fire while the tab is open. The browser build is for development, not for relying on alarms.
+
+## Data model notes
+
+- Subtasks, reminders, recurrence and dependencies are stored inline on the task row (`jsonb` / `uuid[]`) rather than in separate tables. They are always edited together with their task, so a task syncs and resolves conflicts as one row. Calendar time blocks, routines, timers and history are separate tables.
+- Every table has `version`, `device_id`, `updated_at` (set by the server) and `deleted_at` (soft delete), which the Phase 8 sync engine uses for incremental pulls and conflict handling.
+- Row Level Security is enabled and forced on every table; tests in `supabase/tests` prove one user cannot read, change, delete or forge another user's rows, and that anonymous clients can read nothing.
+
+## Live list updates
+
+Countdowns re-render every second from the shared clock. Lists (overdue, active, upcoming) are re-sorted only when a minute passes or when any task's start or deadline is crossed, so a task moves to Overdue the second its deadline passes without re-sorting hundreds of tasks every second.

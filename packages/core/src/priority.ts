@@ -90,7 +90,11 @@ function levelFor(score: number): PriorityLevel {
 
 function humanDuration(ms: number): string {
   const abs = Math.abs(ms);
-  if (abs < HOUR) return `${Math.max(1, Math.round(abs / MINUTE))} minutes`;
+  if (abs < MINUTE) return "less than a minute";
+  if (abs < HOUR) {
+    const m = Math.round(abs / MINUTE);
+    return `${m} minute${m === 1 ? "" : "s"}`;
+  }
   if (abs < 2 * DAY) {
     const h = Math.round(abs / HOUR);
     return `${h} hour${h === 1 ? "" : "s"}`;
