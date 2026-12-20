@@ -30,6 +30,17 @@ jobs:
       - name: Copy it into the Android project
         working-directory: apps/client
         run: npx cap sync android
+      - name: Use the project's fixed signing key, so each build installs over the last
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_DEBUG_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            mkdir -p ~/.android
+            echo "$KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
+            echo "Signing with the stored key."
+          else
+            echo "::warning::ANDROID_DEBUG_KEYSTORE_B64 is not set: this APK gets a new key and won't install over an earlier build. See docs/install.md."
+          fi
       - name: Build debug APK
         working-directory: apps/client/android
         run: ./gradlew assembleDebug --no-daemon

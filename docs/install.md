@@ -8,6 +8,21 @@ Both apps are built automatically by GitHub Actions on every push to `main`. The
 2. Choose **Android app** or **Windows app**, then the newest run with a green tick.
 3. Under **Artifacts**, download `horizon-android-debug` (contains `app-debug.apk`) or `horizon-windows-installer` (contains an `.exe` and an `.msi`). Artifacts are kept for 30 days.
 
+## Android signing key (once)
+
+Android only installs an update over an app signed with the same key. The build
+uses a key kept as the repository secret `ANDROID_DEBUG_KEYSTORE_B64` (never in
+the code). To create it on your PC (needs Java's `keytool`):
+
+```bash
+keytool -genkeypair -v -keystore horizon-debug.keystore -alias androiddebugkey -storepass android -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+base64 -w0 horizon-debug.keystore | gh secret set ANDROID_DEBUG_KEYSTORE_B64 -R jeff-khan/horizon-command-center
+```
+
+Keep `horizon-debug.keystore` somewhere safe outside the repository. Builds made
+before the secret existed were each signed with a different key, so the first
+update after this needs one uninstall (back up the app's data first).
+
 ## Android (8.0 or newer)
 
 1. Copy `app-debug.apk` to the phone and open it. Allow "install unknown apps" for your file manager or browser when asked.
