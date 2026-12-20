@@ -4,5 +4,5 @@
     <string name="title_activity_main">Horizon</string>
     <string name="package_name">io.github.jeffkhan.horizon</string>
     <string name="custom_url_scheme">io.github.jeffkhan.horizon</string>
-    <string name="widget_description">Next deadline with a live countdown, and today's study time</string>
+    <string name="widget_description">Next deadline with a live countdown, and today\'s study time</string>
 </resources>
