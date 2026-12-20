@@ -71,3 +71,17 @@ PGURL=postgres:///postgres supabase/tests/postgrest_setup.sh
 ./postgrest pgrst.conf   # see .github/workflows/ci.yml for the config
 HZ_PGRST_URL=http://127.0.0.1:3009 HZ_JWT_SECRET=<your test secret> pnpm --filter @horizon/client test
 ```
+
+## Sync without an account (pairing code)
+
+You don't need an email or password. The first time the Windows app starts with the cloud
+filled in, it creates a sync group and a 20-character pairing code (Devices & sync →
+"Pair another device"). On the phone, open Devices & sync and enter that code, or open
+`horizon://pair?code=XXXXX-XXXXX-XXXXX-XXXXX` (for example with
+`adb shell am start -a android.intent.action.VIEW -d "horizon://pair?code=…"`). An unpaired
+phone accepts the link; a paired one ignores it.
+
+The code becomes an internal login (a made-up `…@sync.horizon.invalid` address and a password
+derived from the code), so the cloud project needs **Authentication → Sign In / Providers →
+Confirm email** turned off. Keep the code private: whoever has it can read and change your
+Horizon data. "Use an email account instead" is still there if you prefer.

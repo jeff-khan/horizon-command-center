@@ -8,6 +8,7 @@ import { toast } from "../components/Toast.js";
 import { fmtWhen } from "../lib/format.js";
 import { PLATFORM_LABEL, platform } from "../lib/platform.js";
 import { useStore } from "../lib/store.js";
+import { createCodeGroup, forgetCode, formatCode, isCodeAccount, joinWithCode, storedCode } from "../lib/sync-key.js";
 import { checkConfig, defaultDeviceName, heartbeat, listDevices, readConfig, saveConfig, supabase, syncNow, useSyncState, type DeviceInfo } from "../lib/sync.js";
 
 const FIELD_LABEL: Record<string, string> = { deadlineAt: "deadline", startAt: "start time", status: "status", title: "title", endAt: "end time" };
@@ -29,7 +30,7 @@ export function DevicesPage() {
         <h1 className="page-title">Devices & sync</h1>
         <p className="muted">Keep your phone and PC in step through your own free Supabase project. Everything still works offline; changes sync when you're back online.</p>
       </header>
-      {!cfg ? <SetupForm /> : !st.session ? <SignIn /> : <SignedIn />}
+      {!cfg ? <SetupForm /> : !st.session ? <Pair /> : <SignedIn />}
     </div>
   );
 }
@@ -64,7 +65,36 @@ function SetupForm() {
   );
 }
 
-function SignIn() {
+function Pair() {
+  const [code, setCode] = useState("");
+  const [msg, setMsg] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [email, setEmail] = useState(false);
+  if (email) return <SignIn onBack={() => setEmail(false)} />;
+  async function run(fn: () => Promise<unknown>) {
+    const sb = supabase();
+    if (!sb) return;
+    setBusy(true); setMsg(null);
+    try { await fn(); } catch (x) { setMsg(x instanceof Error ? x.message : String(x)); } finally { setBusy(false); }
+  }
+  return (
+    <section className="card sync-setup">
+      <h2 className="h3">Pair this device</h2>
+      <p className="muted small">No account needed. On the device that already syncs (your PC), open Devices & sync and copy its pairing code, then enter it here.</p>
+      <form className="form-grid" onSubmit={(e) => { e.preventDefault(); void run(() => joinWithCode(supabase()!, code)); }}>
+        <label className="field"><span>Pairing code</span><input value={code} onChange={(e) => setCode(e.target.value)} placeholder="ABCDE-FGHJK-LMNPQ-RSTUV" autoCapitalize="characters" autoComplete="off" spellCheck={false} required /></label>
+        {msg && <p className="err" role="alert">{msg}</p>}
+        <div className="row-btns">
+          <button className="btn btn--primary" type="submit" disabled={busy}>Pair</button>
+          <button className="btn btn--ghost" type="button" disabled={busy} onClick={() => void run(() => createCodeGroup(supabase()!))}>This is my first device</button>
+        </div>
+      </form>
+      <p className="muted small"><button className="linklike" type="button" onClick={() => setEmail(true)}>Use an email account instead</button></p>
+    </section>
+  );
+}
+
+function SignIn({ onBack }: { onBack: () => void }) {
   const [mode, setMode] = useState<"in" | "up">("in");
   const [email, setEmail] = useState("");
   const [pw, setPw] = useState("");
@@ -103,6 +133,7 @@ function SignIn() {
         {msg && <p className={msg.ok ? "ok" : "err"} role={msg.ok ? "status" : "alert"}>{msg.text}</p>}
         <div className="row-btns">
           <button className="btn btn--primary" type="submit" disabled={busy}>{mode === "in" ? "Sign in" : "Create account"}</button>
+          <button className="btn btn--ghost" type="button" onClick={onBack}>Use a pairing code</button>
           <button className="btn btn--ghost" type="button" onClick={() => saveConfig(null)}>Change project</button>
         </div>
       </form>
@@ -134,6 +165,7 @@ function SignedIn() {
   async function signOut() {
     await syncEngine()?.reset();
     await supabase()?.auth.signOut();
+    forgetCode();
     toast("Signed out. Your data stays on this device.");
   }
 
@@ -154,8 +186,10 @@ function SignedIn() {
           <button className="btn" onClick={syncNow} disabled={st.syncing}><Icon name="repeat" size={16} /> Sync now</button>
         </div>
         <p className={st.error ? "err" : ""}>{status}</p>
-        <p className="muted small">Signed in as {st.session?.user.email}. {pending ? `${pending} change${pending === 1 ? "" : "s"} waiting to upload.` : "Nothing waiting to upload."}</p>
+        <p className="muted small">{isCodeAccount(st.session?.user.email) ? "Synced with a pairing code." : `Signed in as ${st.session?.user.email}.`} {pending ? `${pending} change${pending === 1 ? "" : "s"} waiting to upload.` : "Nothing waiting to upload."}</p>
       </section>
+
+      <PairingCode />
 
       {conflicts.length > 0 && (
         <section className="card">
@@ -231,6 +265,24 @@ function RemoteDesktop() {
         <a className="btn" href={onPhone ? LINK_PHONE : LINK_PC} target={onPhone ? undefined : "_blank"} rel="noreferrer"><Icon name="devices" size={16} /> Open remote desktop</a>
       </div>
       <p className="muted small">Needs Horizon Link installed and paired. If nothing opens, start Horizon Link first.</p>
+    </section>
+  );
+}
+
+function PairingCode() {
+  const code = storedCode();
+  const [shown, setShown] = useState(false);
+  if (!code) return null;
+  const nice = formatCode(code);
+  return (
+    <section className="card">
+      <h2 className="h3">Pair another device</h2>
+      <p className="muted small">On your phone, open Horizon → Devices & sync and enter this code. Keep it private: anyone with it can see and change your Horizon.</p>
+      {shown ? <p className="pair-code" aria-label="Pairing code"><code>{nice}</code></p> : null}
+      <div className="row-btns">
+        <button className="btn" onClick={() => setShown((v) => !v)}>{shown ? "Hide code" : "Show code"}</button>
+        <button className="btn btn--ghost" onClick={() => void navigator.clipboard?.writeText(nice).then(() => toast("Pairing code copied."))}>Copy code</button>
+      </div>
     </section>
   );
 }
