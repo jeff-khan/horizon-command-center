@@ -62,3 +62,13 @@ If the repository has the Actions variables `VITE_SUPABASE_URL` and `VITE_SUPABA
 (Settings → Secrets and variables → Actions → Variables), the Android and Windows builds come
 with that Supabase project filled in, so you only sign in on the Devices page. Both values are
 public by design (Row Level Security protects the data). Never put the secret/service_role key there.
+
+## Rufus (Horizon Link) access
+
+In the Windows app (and a browser on the same PC), Horizon checks Horizon Link at
+`http://127.0.0.1:47800/rufus/horizon/next` every 2 seconds for commands from Rufus and posts
+results to `/rufus/horizon/result`. Rufus can read and change tasks, categories, brain dump,
+timers, calendar blocks, routines, habits, goals and study subjects. It can never export or
+restore backups. Task fields are checked first (bad values are refused), and every change Rufus
+makes shows a note in Horizon, including a separate note whenever it moves a deadline.
+Code: `apps/client/src/lib/rufus-bridge.ts`.

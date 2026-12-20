@@ -6,6 +6,7 @@ import { Shell } from "./components/Shell.js";
 import { TaskEditor } from "./components/TaskEditor.js";
 import { Toaster } from "./components/Toast.js";
 import { useLinkPublisher } from "./lib/link.js";
+import { useRufusBridge } from "./lib/rufus-bridge.js";
 import { usePrefs } from "./lib/prefs.js";
 import { useRoute } from "./lib/router.js";
 import { HabitsPage } from "./pages/Habits.js";
@@ -44,6 +45,7 @@ export function App() {
 function Main() {
   const route = useRoute();
   useLinkPublisher();
+  useRufusBridge();
   const [palette, setPalette] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
   const openPalette = useCallback(() => setPalette(true), []);
