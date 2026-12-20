@@ -65,7 +65,7 @@ export function Countdown({ item, size = "compact", label }: CountdownProps) {
             ))}
           </div>
           <span className="hz-sr">
-            {prefix ?? (v.state === "in-progress" ? "Remaining" : "Starts in")} {formatSpoken(shownMs, rounding)}
+            {prefix ?? (v.state === "in-progress" ? "Remaining" : item.kind === "deadline" && item.startAt == null ? "Due in" : "Starts in")} {formatSpoken(shownMs, rounding)}
           </span>
           {v.state === "in-progress" && v.progress != null && (
             <div className="hz-cd__bar" role="progressbar" aria-valuenow={Math.round(v.progress * 100)} aria-valuemin={0} aria-valuemax={100}>
