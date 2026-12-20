@@ -539,7 +539,7 @@ ul.sched .sched__row { grid-template-columns: 76px minmax(0, 1fr) minmax(0, auto
 .hab__nums small { font-family: var(--font-ui); font-size: 12px; color: var(--text-muted); }
 .hab-form { display: grid; gap: 14px; margin-bottom: 14px; max-width: 560px; }
 .chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
-.goal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; margin-top: 16px; }
+.goal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 16px; margin-top: 16px; }
 .goal { display: grid; gap: 10px; align-content: start; }
 .goal__head { display: flex; align-items: center; gap: 8px; }
 .goal__title { flex: 1; font-family: var(--font-display); font-size: 20px; border: 0; background: transparent; color: var(--text); padding: 4px 0; min-width: 0; }

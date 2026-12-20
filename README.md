@@ -11,7 +11,7 @@ It is built to answer, at any moment:
 5. How much free time do I have, and what fits in it?
 6. What should I do next?
 
-> **Status: early development (Phases 1–9 of 10 built; the Android/Windows apps and phone↔PC sync are awaiting tests on real devices).** The sections below mark what is implemented and tested versus planned. Nothing is marked done until its underlying behaviour is tested — and device features (alarms, voice, phone↔PC sync) only after testing on real hardware.
+> **Status: all 10 phases built and tested in the browser and against a local database. The Android/Windows apps and phone↔PC sync still need testing on real devices.** The sections below mark what is implemented and tested versus planned. Nothing is marked done until its underlying behaviour is tested — and device features (alarms, voice, phone↔PC sync) only after testing on real hardware.
 
 ## Screenshots
 
@@ -26,6 +26,10 @@ It is built to answer, at any moment:
 | What should I do now? | Free time |
 | --- | --- |
 | ![What should I do now](docs/screenshots/what-now.png) | ![Free time](docs/screenshots/free-time.png) |
+
+| Study | Study stats | Habits & goals | Study on mobile |
+| --- | --- | --- | --- |
+| ![Study tracker](docs/screenshots/study.png) | ![Study stats and calendar](docs/screenshots/study-stats.png) | ![Habits and goals](docs/screenshots/habits.png) | ![Study on mobile](docs/screenshots/study-mobile.png) |
 
 | Design system, light | Design system, dark |
 | --- | --- |
@@ -175,7 +179,7 @@ Copy `.env.example` to `.env.local` and fill in your own values. **Never commit 
 7. ✅ Android and Windows applications (built by CI; device testing pending)
 8. ✅ Cross-device synchronization (needs your free Supabase project: [setup](docs/sync-setup.md))
 9. ✅ Analytics, briefings, habits, goals, export and restore
-10. Testing, optimization and polish
+10. ✅ Testing and polish: automated accessibility check of every page (light and dark), browser test suite in `apps/client/e2e`
 
 ## License
 
