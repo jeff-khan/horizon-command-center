@@ -46,3 +46,19 @@ How reminders work on Android: the app hands the next 7 days of reminders (up to
 - Windows: does the spoken reminder play with the window closed?
 
 Phone and PC sync through your own free Supabase project; see [sync-setup.md](sync-setup.md).
+
+## Home-screen widget (Android)
+
+Long-press the home screen, choose **Widgets**, and drag **Horizon** out (4×2). It shows your
+next deadline with a live countdown (seconds tick when it's under a day away), the next two
+after it, and today's study time (counting up live while a study timer runs). Tap it to open
+Horizon. The app refreshes the widget whenever your tasks or study change; the countdown itself
+runs on the phone's clock, so it keeps going with the app closed. MIUI may ask you to allow
+"Display pop-up windows while running in the background" / autostart for widgets to update.
+
+## Builds with sync already filled in
+
+If the repository has the Actions variables `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`
+(Settings → Secrets and variables → Actions → Variables), the Android and Windows builds come
+with that Supabase project filled in, so you only sign in on the Devices page. Both values are
+public by design (Row Level Security protects the data). Never put the secret/service_role key there.

@@ -3,6 +3,7 @@
  * Notifications), so they fire with the app closed, in Doze, and after a reboot.
  * Voice at fire time is only possible while the app is open (see docs).
  */
+import { registerPlugin } from "@capacitor/core";
 import { LocalNotifications, type ActionPerformed } from "@capacitor/local-notifications";
 import type { PlannedFiring } from "@horizon/core";
 import { rememberNative } from "./platform.js";
@@ -67,4 +68,28 @@ export async function syncAndroid(planned: PlannedFiring[]): Promise<void> {
 export function onAndroidAction(fn: (a: ActionPerformed) => void): () => void {
   const h = LocalNotifications.addListener("localNotificationActionPerformed", fn);
   return () => void h.then((x) => x.remove());
+}
+
+// ---------- home-screen widget ----------
+
+
+export interface WidgetData {
+  /** Upcoming deadlines, soonest first (the widget skips ones already past). */
+  items: { title: string; deadlineAt: number }[];
+  study: { enabled: boolean; todayMs: number; goalMs: number; studyingSince: number; subject: string };
+}
+
+const HorizonWidget = registerPlugin<{ update(o: { json: string }): Promise<{ widgets: number }> }>("HorizonWidget");
+
+let lastWidget = "";
+/** Hands the widget its data. The widget counts down by itself between updates. */
+export async function publishWidget(d: WidgetData): Promise<void> {
+  const json = JSON.stringify({ ...d, items: d.items.slice(0, 8).map((i) => ({ title: i.title.slice(0, 120), deadlineAt: i.deadlineAt })) });
+  if (json === lastWidget) return;
+  lastWidget = json;
+  try {
+    await HorizonWidget.update({ json });
+  } catch {
+    lastWidget = ""; // plugin missing (older build): try again next time
+  }
 }

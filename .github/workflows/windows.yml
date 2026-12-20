@@ -25,6 +25,11 @@ jobs:
           workspaces: apps/desktop/src-tauri
       - run: pnpm install --frozen-lockfile
       - name: Build the web app
+        # Optional repository variables (Settings > Secrets and variables > Actions > Variables).
+        # Both are public by design; leave them unset to enter them in the app instead.
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
         run: pnpm --filter @horizon/client build
       - name: Build the Windows installer
         run: pnpm --filter @horizon/desktop exec tauri build
